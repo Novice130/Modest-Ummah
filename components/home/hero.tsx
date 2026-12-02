@@ -1,105 +1,80 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FREE_SHIPPING_THRESHOLD, RETURN_WINDOW_DAYS } from '@/lib/store-policy';
 
+const TRUST_POINTS = [
+  `Free shipping over $${FREE_SHIPPING_THRESHOLD}`,
+  `${RETURN_WINDOW_DAYS}-day returns`,
+  'Secure checkout',
+];
+
+/**
+ * Real catalogue photos, bright, no overlay. Copy left / photos right on
+ * desktop; copy first on phones. One plum button, one quiet link.
+ */
 export default function Hero() {
   return (
-    <section className="relative min-h-[60vh] md:min-h-[80vh] flex items-center overflow-hidden py-12 md:py-0">
-      {/* Background Image */}
-      <div className="absolute inset-0 z-0">
-        <Image
-          src="/images/hero-bg.jpg"
-          alt="Modest Fashion"
-          fill
-          priority
-          className="object-cover"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy-900/80 to-navy-900/40" />
-      </div>
-
-      {/* Content */}
-      <div className="container-custom relative z-10">
-        <div className="max-w-2xl">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="inline-block text-gold-200 font-medium mb-4">
-              Welcome to Modest Ummah
-            </span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-heading text-3xl md:text-5xl lg:text-6xl text-white mb-4 md:mb-6 leading-tight"
-          >
-            Elevate Your Style,{' '}
-            <span className="text-sage-300">Honor Your Values</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-white text-base md:text-xl mb-6 md:mb-8 max-w-lg drop-shadow-sm"
-          >
-            Premium modest fashion for the modern Muslim. Shop abayas, thobes, hijabs & more.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-3 md:gap-4"
-          >
-            <Button size="lg" asChild className="font-semibold shadow-lg w-full sm:w-auto">
-              <Link href="/shop">
-                Shop Now <ArrowRight className="ml-2 h-5 w-5" />
+    <section className="bg-secondary">
+      <div className="container-custom grid md:grid-cols-[1.05fr_1fr] items-center gap-6 md:gap-10 py-8 md:py-14 lg:py-16">
+        <div className="max-w-xl">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary mb-3 md:mb-4">New season</p>
+          <h1 className="font-heading text-[2.5rem] leading-[1.02] sm:text-5xl lg:text-6xl font-semibold text-balance mb-4">
+            Modest pieces,
+            <br />
+            made to be noticed
+          </h1>
+          <p className="text-base md:text-lg text-muted-foreground leading-relaxed mb-6 md:mb-8 max-w-md">
+            Abayas and statement jewellery for the modern Muslim woman.
+          </p>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+            <Button size="lg" asChild className="w-full sm:w-auto shadow-[0_8px_20px_-8px_hsl(var(--primary))]">
+              <Link href="/shop/abayas">
+                Shop abayas <ArrowRight aria-hidden />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild className="bg-white/10 border-white/30 text-white hover:bg-white/20 w-full sm:w-auto">
-              <Link href="/shop/women">Women&apos;s Collection</Link>
-            </Button>
-          </motion.div>
+            <Link
+              href="/shop/jewellery"
+              className="self-center sm:self-auto inline-flex items-center min-h-11 text-[15px] font-medium text-foreground underline underline-offset-4 decoration-1 hover:text-primary"
+            >
+              Browse jewellery
+            </Link>
+          </div>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 mt-6 md:mt-8 text-sm font-medium text-muted-foreground">
+            {TRUST_POINTS.map((point) => (
+              <li key={point} className="inline-flex items-center gap-1.5">
+                <Check aria-hidden className="h-4 w-4 text-highlight" />
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-          {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex gap-6 md:gap-12 mt-8 md:mt-12 pt-6 md:pt-8 border-t border-white/20"
-          >
-            <div>
-              <p className="text-2xl md:text-4xl font-heading font-bold text-white">$75+</p>
-              <p className="text-white/60 text-sm">Free Shipping</p>
-            </div>
-            <div>
-              <p className="text-2xl md:text-4xl font-heading font-bold text-white">30 Day</p>
-              <p className="text-white/60 text-sm">Returns</p>
-            </div>
-            <div>
-              <p className="text-2xl md:text-4xl font-heading font-bold text-white">Email</p>
-              <p className="text-white/60 text-sm">Support</p>
-            </div>
-          </motion.div>
+        <div className="grid grid-cols-2 gap-3 md:gap-4">
+          <Link href="/shop/abayas" className="block" tabIndex={-1} aria-hidden>
+            <Image
+              src="/images/hero/abaya.jpg"
+              alt=""
+              width={720}
+              height={900}
+              priority
+              sizes="(min-width: 1280px) 300px, (min-width: 768px) 25vw, 50vw"
+              className="w-full h-auto aspect-[4/5] object-cover rounded-2xl"
+            />
+          </Link>
+          <Link href="/shop/necklace-sets" className="block mt-6 md:mt-10" tabIndex={-1} aria-hidden>
+            <Image
+              src="/images/hero/sapphire-set.jpg"
+              alt=""
+              width={720}
+              height={900}
+              sizes="(min-width: 1280px) 300px, (min-width: 768px) 25vw, 50vw"
+              className="w-full h-auto aspect-[4/5] object-cover rounded-2xl"
+            />
+          </Link>
         </div>
       </div>
-
-      {/* Decorative Elements */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 0.1, scale: 1 }}
-        transition={{ duration: 1, delay: 0.5 }}
-        className="absolute right-0 bottom-0 w-96 h-96 bg-sage-300 rounded-full blur-3xl"
-      />
     </section>
   );
 }

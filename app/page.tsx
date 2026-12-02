@@ -3,9 +3,7 @@ import Hero from '@/components/home/hero';
 import FeaturedCollections from '@/components/home/featured-collections';
 import FeaturedProducts from '@/components/home/featured-products';
 import NewArrivals from '@/components/home/new-arrivals';
-import Testimonials from '@/components/home/testimonials';
 import Features from '@/components/home/features';
-import Newsletter from '@/components/home/newsletter';
 import { ProductCardSkeleton } from '@/components/product/product-card-skeleton';
 import { fetchCategoryTree } from '@/lib/actions/category.actions';
 
@@ -15,10 +13,10 @@ import { fetchCategoryTree } from '@/lib/actions/category.actions';
  */
 function ProductGridSkeleton({ title }: { title: string }) {
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-12 md:py-20">
       <div className="container-custom">
-        <h2 className="font-heading text-3xl md:text-4xl mb-12">{title}</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <h2 className="font-heading text-3xl md:text-4xl mb-6 md:mb-8">{title}</h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-10">
           {Array.from({ length: 8 }).map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}
@@ -45,15 +43,13 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <CollectionsStrip />
       </Suspense>
-      <Suspense fallback={<ProductGridSkeleton title="New Arrivals" />}>
+      <Suspense fallback={<ProductGridSkeleton title="New arrivals" />}>
         <NewArrivals />
       </Suspense>
-      <Suspense fallback={<ProductGridSkeleton title="Featured Products" />}>
+      <Suspense fallback={<ProductGridSkeleton title="Featured pieces" />}>
         <FeaturedProducts />
       </Suspense>
       <Features />
-      <Testimonials />
-      <Newsletter />
     </>
   );
 }
