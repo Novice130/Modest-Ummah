@@ -3,11 +3,11 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, ShoppingBag } from 'lucide-react';
-import { SurfaceCard } from '@/components/ui/surface-card';
+import { Heart } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useCartStore, useWishlistStore } from '@/lib/store';
-import { formatPrice, getImageUrl } from '@/lib/utils';
+import { cn, formatPrice, getImageUrl } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { Product } from '@/types';
 
@@ -43,14 +43,14 @@ export default function ProductCard({ product }: ProductCardProps) {
     if (isSaved) {
       removeFromWishlist(product.id);
       toast({
-        title: 'Removed from wishlist',
+        title: 'Removed from saved',
         description: `${product.name} removed from your saved pieces.`,
       });
     } else {
       addToWishlist(product.id);
       toast({
-        title: 'Saved to wishlist',
-        description: `${product.name} has been added to your favorites.`,
+        title: 'Saved',
+        description: `${product.name} is in your saved pieces.`,
       });
     }
   };
@@ -71,11 +71,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       image: imageSrc || undefined,
     });
 
-    toast({
-      title: 'Added to cart',
-      description: `${product.name} has been added to your bag.`,
-    });
-
+    // The bag drawer opening is the confirmation (it lists the item and links
+    // to checkout), so no extra toast here.
     openCart();
   };
 
@@ -87,119 +84,93 @@ export default function ProductCard({ product }: ProductCardProps) {
   const imageSrc = getProductImageSrc(product);
   const isBlobUrl = imageSrc?.startsWith('blob:');
 
+  const href = `/product/${product.slug || product.id}`;
+
   return (
-    <SurfaceCard
-      hoverEffect
-      className="group relative flex flex-col h-full bg-card transition-all duration-300"
-    >
-      {/* Photo Container - 4:5 aspect ratio matching Etsy phone app */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted/30">
-        <Link href={`/product/${product.slug || product.id}`} className="absolute inset-0 block">
+    <article className="group relative flex flex-col h-full">
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-secondary">
+        <Link href={href} className="absolute inset-0 block" aria-label={product.name}>
           {imageSrc && !imageError ? (
             isBlobUrl ? (
               <img
                 src={imageSrc}
-                alt={product.name}
+                alt=""
                 onError={() => setImageError(true)}
-                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
               />
             ) : (
               <Image
                 src={imageSrc}
-                alt={product.name}
+                alt=""
                 fill
                 onError={() => setImageError(true)}
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               />
             )
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground bg-muted/40">
+            <div className="w-full h-full flex items-center justify-center text-muted-foreground">
               <span className="text-xs">No image</span>
             </div>
           )}
         </Link>
 
-        {/* Floating Deal Badge (Etsy green) */}
-        {discount && discount > 0 && (
-          <div className="pointer-events-none absolute top-2.5 left-2.5 bg-[#2E7D5B] dark:bg-[#5FBE92] text-white px-2 py-0.5 rounded-[5px] text-[10px] sm:text-[11px] font-bold tracking-tight shadow-xs z-10">
+        {discount && discount > 0 ? (
+          <Badge variant="sale" className="pointer-events-none absolute top-2.5 left-2.5 z-10">
             {discount}% off
-          </div>
+          </Badge>
+        ) : null}
+
+        {!product.inStock && (
+          <Badge variant="outline" className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 bg-card">
+            Sold out
+          </Badge>
         )}
 
-        {/* Floating Save / Favorite Heart Button */}
         <button
           type="button"
           onClick={handleToggleWishlist}
-          aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
-          className="absolute top-2.5 right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 dark:bg-card/90 shadow-sm flex items-center justify-center text-foreground hover:text-red-500 transition-all hover:scale-110 active:scale-95 z-10"
+          aria-label={isSaved ? `Remove ${product.name} from saved` : `Save ${product.name}`}
+          aria-pressed={isSaved}
+          className="absolute top-1 right-1 z-10 h-11 w-11 flex items-center justify-center rounded-full"
         >
-          <Heart
-            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${
-              isSaved ? 'fill-[#B3261E] text-[#B3261E]' : 'text-foreground'
-            }`}
-          />
+          <span className="h-8 w-8 rounded-full bg-card/95 shadow-sm flex items-center justify-center transition-transform hover:scale-110 active:scale-95 motion-reduce:transform-none">
+            <Heart
+              aria-hidden
+              className={cn('w-4 h-4', isSaved ? 'fill-primary text-primary' : 'text-foreground')}
+            />
+          </span>
         </button>
-
-        {/* Floating Sold Out Badge */}
-        {!product.inStock && (
-          <div className="pointer-events-none absolute bottom-2.5 left-2.5 bg-white/90 dark:bg-card/90 text-foreground text-[10px] font-semibold px-2 py-0.5 rounded-[5px] shadow-xs z-10">
-            Sold out
-          </div>
-        )}
-
-        {/* Quick Add Overlay on Desktop Hover */}
-        {product.inStock && (
-          <div className="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity z-10 hidden sm:block">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={handleQuickAdd}
-              className="h-8 rounded-full px-3 shadow-md bg-white/95 dark:bg-card/95 hover:bg-white text-xs font-semibold"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 mr-1" />
-              Add
-            </Button>
-          </div>
-        )}
       </div>
 
-      {/* Product Details Body */}
-      <Link
-        href={`/product/${product.slug || product.id}`}
-        className="p-3 sm:p-3.5 flex flex-col flex-1 justify-between gap-1 block"
-      >
-        <div>
-          {/* Price Line (Bold price, green when on sale + strike-through compare price) */}
-          <div className="flex items-baseline gap-1.5">
-            <span
-              className={`text-base sm:text-[17px] font-bold tracking-tight ${
-                discount ? 'text-[#2E7D5B] dark:text-[#5FBE92]' : 'text-foreground'
-              }`}
-            >
-              {formatPrice(product.price)}
-            </span>
-            {product.compareAtPrice && product.compareAtPrice > product.price && (
-              <span className="text-xs text-muted-foreground line-through font-normal">
-                {formatPrice(product.compareAtPrice)}
-              </span>
-            )}
-          </div>
-
-          {/* Product Title */}
-          <h3 className="text-xs sm:text-sm font-normal text-foreground line-clamp-2 leading-snug mt-1 group-hover:opacity-80 transition-opacity">
+      <div className="flex flex-col flex-1 pt-3">
+        <h3 className="font-heading text-[17px] sm:text-lg font-semibold leading-snug line-clamp-2">
+          <Link href={href} className="hover:text-primary">
             {product.name}
-          </h3>
+          </Link>
+        </h3>
+        <div className="flex items-baseline gap-2 mt-1">
+          <span className="text-[15px] sm:text-base font-bold">{formatPrice(product.price)}</span>
+          {product.compareAtPrice && product.compareAtPrice > product.price && (
+            <span className="text-sm text-muted-foreground line-through">
+              <span className="sr-only">Was </span>
+              {formatPrice(product.compareAtPrice)}
+            </span>
+          )}
         </div>
-
-        {/* Category Overline */}
-        {product.category?.name && (
-          <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mt-1 line-clamp-1">
-            {product.category.name}
-          </p>
-        )}
-      </Link>
-    </SurfaceCard>
+        <div className="mt-auto pt-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleQuickAdd}
+            disabled={!product.inStock}
+            className="w-full h-11"
+            aria-label={product.inStock ? `Add ${product.name} to bag` : `${product.name} is sold out`}
+          >
+            {product.inStock ? 'Add to bag' : 'Sold out'}
+          </Button>
+        </div>
+      </div>
+    </article>
   );
 }

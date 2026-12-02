@@ -125,12 +125,12 @@ export default function ShopFilters() {
             {activeFilters.map(([key, value]) => (
               <span
                 key={key}
-                className="inline-flex items-center gap-1 bg-sage-100 dark:bg-sage-900/30 text-sage-700 dark:text-sage-300 px-2 py-1 rounded-full text-xs"
+                className="inline-flex items-center gap-1 bg-secondary text-foreground pl-3 pr-1 py-1 rounded-full text-xs font-medium"
               >
                 {value}
                 <button
                   onClick={() => handleFilterChange(key, '')}
-                  className="hover:text-sage-900"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-background"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -218,13 +218,15 @@ export default function ShopFilters() {
                 )
               }
               className={cn(
-                'w-8 h-8 rounded-full border-2 transition-all',
+                'w-9 h-9 rounded-full border-2 transition-all',
                 searchParams.get('color') === color.name
-                  ? 'border-sage-500 ring-2 ring-sage-300 ring-offset-2'
-                  : 'border-gray-300'
+                  ? 'border-primary ring-2 ring-ring ring-offset-2 ring-offset-background'
+                  : 'border-border'
               )}
               style={{ backgroundColor: color.value }}
               title={color.name}
+              aria-label={color.name}
+              aria-pressed={searchParams.get('color') === color.name}
             />
           ))}
         </div>
@@ -243,10 +245,10 @@ export default function ShopFilters() {
                 )
               }
               className={cn(
-                'px-3 py-1 text-sm border rounded-md transition-all',
+                'min-w-11 h-10 px-3 text-sm font-medium border rounded-full transition-colors',
                 searchParams.get('size') === size
-                  ? 'bg-sage-300 text-navy-900 border-sage-400'
-                  : 'border-gray-300 hover:border-sage-300'
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'border-input hover:bg-secondary'
               )}
             >
               {size}
@@ -272,11 +274,11 @@ export default function ShopFilters() {
         <div className="flex items-center gap-4 mb-4">
           <Dialog open={isMobileOpen} onOpenChange={setIsMobileOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" className="flex-1">
+              <Button variant="outline" className="flex-1 h-12">
                 <SlidersHorizontal className="h-4 w-4 mr-2" />
                 Filters
                 {activeFilters.length > 0 && (
-                  <span className="ml-2 bg-sage-300 text-navy-900 px-2 py-0.5 rounded-full text-xs">
+                  <span className="ml-2 bg-primary text-primary-foreground px-2 py-0.5 rounded-full text-xs">
                     {activeFilters.length}
                   </span>
                 )}
@@ -294,7 +296,7 @@ export default function ShopFilters() {
             value={searchParams.get('sort') || 'newest'}
             onValueChange={(value) => handleFilterChange('sort', value)}
           >
-            <SelectTrigger className="w-[160px]">
+            <SelectTrigger className="w-[170px]" aria-label="Sort by">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>
