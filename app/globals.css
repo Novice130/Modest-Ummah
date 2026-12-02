@@ -6,6 +6,12 @@
    in the app keeps following the OS setting. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Admin pages keep the pre-2026-12 look. AppShell wraps admin routes in
+   [data-admin-theme]; matching on <html> (not the wrapper) also covers Radix
+   portals rendered into <body>. Shared components/ui/* re-apply their old
+   classes under this variant, e.g. `rounded-full admin:rounded-md`. */
+@custom-variant admin (&:where(html:has([data-admin-theme]) *));
+
 /* Tailwind v4 does not read tailwind.config.ts unless @config is used, so the
    animation package has to be registered here. Radix enter/exit animations
    (animate-in, fade-in-0, zoom-in-95, slide-in-from-*) emit no CSS without it.
@@ -14,6 +20,8 @@
 
 /* Custom theme config (converted from tailwind.config.ts) */
 @theme {
+  /* Legacy palettes below (sage, rose, mocha, gold, navy): admin only.
+     The storefront uses the semantic tokens further down. */
   /* Brand Colors - Sage */
   --color-sage-50: #f4f6f1;
   --color-sage-100: #e8ece3;
@@ -80,8 +88,8 @@
   --color-navy-950: #252a4a;
   
   /* Font Family */
-  --font-heading: var(--font-poppins), sans-serif;
-  --font-body: var(--font-inter), sans-serif;
+  --font-heading: var(--font-cormorant), Georgia, 'Times New Roman', serif;
+  --font-body: var(--font-dm-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
   
   /* Etsy Marketplace Brand Colors */
   --color-deal: #2E7D5B;
@@ -156,6 +164,12 @@
   
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-hover: hsl(var(--primary-hover));
+
+  /* Rose gold from the logo: fills, borders, icons only, never text on cream. */
+  --color-highlight: hsl(var(--highlight));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
   
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
@@ -176,8 +190,62 @@
   --color-card-foreground: hsl(var(--card-foreground));
 }
 
-/* CSS Variables for shadcn/ui theming - Etsy Marketplace Theme */
+/* Storefront tokens: plum & rose gold (docs/superpowers/specs/2026-12-03-storefront-redesign-design.md).
+   HSL triples, shadcn format; tests/brand-tokens.test.ts checks the hex values and WCAG AA pairs. */
 :root {
+  --background: 20 50% 97.6%;         /* #FCF8F6 blush cream page */
+  --foreground: 325 21.4% 11%;        /* #22161D near-black plum */
+  --card: 0 0% 100%;                  /* #FFFFFF surface */
+  --card-foreground: 325 21.4% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 325 21.4% 11%;
+  --primary: 321.8 44% 24.5%;         /* #5A2346 deep plum */
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 320.9 45.1% 20%;   /* #4A1C3A */
+  --secondary: 343.6 33.3% 93.5%;     /* #F4E9EC soft blush: raised panels */
+  --secondary-foreground: 325 21.4% 11%;
+  --muted: 343.6 33.3% 93.5%;
+  --muted-foreground: 326.7 11.1% 31.8%; /* #5A4852 */
+  --accent: 343.6 33.3% 93.5%;        /* hover tint for menus and ghost buttons */
+  --accent-foreground: 325 21.4% 11%;
+  --highlight: 20.4 46.5% 60.4%;      /* #C98B6B rose gold */
+  --success: 152 39% 30.2%;           /* #2F6B4F */
+  --success-foreground: 0 0% 100%;
+  --destructive: 3.2 71.3% 41%;       /* #B3261E */
+  --destructive-foreground: 0 0% 100%;
+  --border: 10 9.4% 87.5%;            /* #E2DDDC hairline */
+  --input: 327 8% 51%;                /* #8C7883, 3:1 on page and card */
+  --ring: 20.5 35.5% 48.6%;           /* #A86E50 rose gold, deepened to 3:1 */
+}
+
+.dark {
+  --background: 326.7 20.9% 8.4%;     /* #1A1116 plum-black */
+  --foreground: 338.2 37.9% 94.3%;    /* #F6EBEF light blush */
+  --card: 310.9 19.3% 11.2%;          /* #221720 */
+  --card-foreground: 338.2 37.9% 94.3%;
+  --popover: 310.9 19.3% 11.2%;
+  --popover-foreground: 338.2 37.9% 94.3%;
+  --primary: 20.8 55.4% 74.5%;        /* #E2B39A light rose gold, dark text */
+  --primary-foreground: 325 21.4% 11%;
+  --primary-hover: 21 60% 80.4%;      /* #EBC4AF */
+  --secondary: 325.7 20% 13.7%;       /* #2A1C24 */
+  --secondary-foreground: 338.2 37.9% 94.3%;
+  --muted: 325.7 20% 13.7%;
+  --muted-foreground: 330 18% 76.1%;  /* #CDB7C2 */
+  --accent: 325.7 20% 13.7%;
+  --accent-foreground: 338.2 37.9% 94.3%;
+  --highlight: 20.4 46.5% 60.4%;      /* #C98B6B */
+  --success: 148.2 41.8% 69%;         /* #8FD1AE */
+  --success-foreground: 325 21.4% 11%;
+  --destructive: 3 70.1% 82.9%;       /* #F2B8B5 */
+  --destructive-foreground: 325 21.4% 11%;
+  --border: 333.3 8.6% 20.6%;         /* #393034 */
+  --input: 327.3 8.7% 49.8%;          /* #8A7480 */
+  --ring: 20.4 46.5% 60.4%;           /* #C98B6B */
+}
+
+/* Admin: previous token values, verbatim. See the admin variant at the top. */
+html:has([data-admin-theme]) {
   --background: 38 18% 93%; /* #F0EDE8 warm marketplace paper backdrop */
   --foreground: 0 0% 8%;    /* #141414 crisp ink */
   --card: 0 0% 100%;        /* #FFFFFF pure floating surface */
@@ -197,9 +265,15 @@
   --border: 38 10% 84%;         /* subtle hairline border */
   --input: 38 10% 84%;
   --ring: 43 68% 47%;           /* #C9A227 Gold accent */
+  --primary-hover: 0 0% 20%;
+  --highlight: 43 68% 47%;
+  --success: 154 46% 34%;
+  --success-foreground: 0 0% 100%;
+  --font-heading: var(--font-poppins), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
 }
 
-.dark {
+html.dark:has([data-admin-theme]) {
   --background: 0 0% 3%;    /* #070707 dark backdrop */
   --foreground: 36 14% 94%; /* #F2F0ED light ink */
   --card: 0 0% 10%;         /* #1A1A1A dark surface card */
@@ -219,6 +293,10 @@
   --border: 0 0% 18%;           /* dark hairline border */
   --input: 0 0% 18%;
   --ring: 43 68% 47%;
+  --primary-hover: 43 68% 40%;
+  --highlight: 43 68% 47%;
+  --success: 152 44% 56%;
+  --success-foreground: 0 0% 8%;
 }
 
 /* Base styles */
@@ -236,6 +314,10 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+html:has([data-admin-theme]) :is(h1, h2, h3, h4, h5, h6) {
   font-weight: bold;
 }
 

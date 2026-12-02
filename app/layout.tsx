@@ -1,16 +1,33 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
-import { Poppins, Inter } from 'next/font/google';
+import { Cormorant_Garamond, DM_Sans, Poppins, Inter } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/theme-provider';
 import { SessionShell } from '@/components/providers/session-shell';
 import { PageViewTracker } from '@/components/analytics/page-view-tracker';
 import './globals.css';
 
+// Storefront: serif for headings and product names, sans for everything else.
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-cormorant',
+  display: 'swap',
+});
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+});
+
+// Admin keeps its previous fonts. Not preloaded: the browser only fetches
+// them when admin CSS (html:has([data-admin-theme])) actually uses them.
 const poppins = Poppins({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-poppins',
   display: 'swap',
+  preload: false,
 });
 
 const inter = Inter({
@@ -18,16 +35,17 @@ const inter = Inter({
   weight: ['400', '500', '600'],
   variable: '--font-inter',
   display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://modestummah.com'),
   title: {
-    default: 'Modest Ummah | Modest Muslim Clothing & Accessories',
+    default: 'Modest Ummah | Abayas & Statement Jewellery',
     template: '%s | Modest Ummah',
   },
-  description: 'Premium modest clothing and accessories for the modern Muslim. Shop our collection of thobes, abayas, hijabs, and essential accessories like miswak, attar, and prayer items.',
-  keywords: ['modest clothing', 'islamic fashion', 'muslim clothing', 'thobe', 'abaya', 'hijab', 'kufi', 'miswak', 'attar', 'modest fashion'],
+  description: 'Abayas and statement cubic-zirconia jewellery for the modern Muslim woman. Free US shipping over $75 and 30-day returns.',
+  keywords: ['abaya', 'modest fashion', 'modest clothing', 'islamic fashion', 'cubic zirconia jewellery', 'necklace set', 'bridal jewellery set', 'bangles', 'bracelets'],
   authors: [{ name: 'Modest Ummah' }],
   creator: 'Modest Ummah',
   openGraph: {
@@ -35,8 +53,8 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: '/',
     siteName: 'Modest Ummah',
-    title: 'Modest Ummah | Modest Muslim Clothing & Accessories',
-    description: 'Premium modest clothing and accessories for the modern Muslim.',
+    title: 'Modest Ummah | Abayas & Statement Jewellery',
+    description: 'Abayas and statement jewellery for the modern Muslim woman.',
     images: [
       {
         url: '/og-image.jpg',
@@ -49,7 +67,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Modest Ummah',
-    description: 'Premium modest clothing and accessories for the modern Muslim.',
+    description: 'Abayas and statement jewellery for the modern Muslim woman.',
     images: ['/og-image.jpg'],
   },
   robots: {
@@ -72,8 +90,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#b5c1a0' },
-    { media: '(prefers-color-scheme: dark)', color: '#345995' },
+    { media: '(prefers-color-scheme: light)', color: '#FCF8F6' },
+    { media: '(prefers-color-scheme: dark)', color: '#1A1116' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -87,11 +105,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
-      <body className={`${poppins.variable} ${inter.variable} min-h-screen flex flex-col`}>
+      <body
+        className={`${cormorant.variable} ${dmSans.variable} ${poppins.variable} ${inter.variable} min-h-screen flex flex-col`}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
