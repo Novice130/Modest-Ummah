@@ -240,9 +240,9 @@ Notes to reviewer:
 Browsing, search and the bag all work without an account. Sign-in is only
 needed for checkout and order history.
 
-Payments run through Stripe's payment sheet. If you test a purchase, use the
-Stripe test card 4242 4242 4242 4242, any future expiry, any CVC, any ZIP —
-this account is pointed at Stripe test mode, so no real charge is made.
+Payments run through Stripe's payment sheet. Payments are live and any card
+entered is really charged, so you do not need to complete a purchase: the
+payment sheet can be closed without paying.
 
 Account deletion is inside the app, as required by guideline 5.1.1(v):
 Account tab → "Delete my account" → confirm. It calls DELETE /api/v1/me, which

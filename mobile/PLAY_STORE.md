@@ -114,7 +114,7 @@ Instruction name: `Customer sign-in`
 
 | Field | Value |
 |---|---|
-| Username | `admin@modestummah.com` |
+| Username | `appreview@modestummah.com` (customer account only; created 2026-12-02) |
 | Password | see `vibe_modest/APP_REVIEW_ACCOUNT.local.md` (gitignored) |
 | Other information | below |
 
@@ -124,14 +124,13 @@ This is a normal customer account with no orders and no saved card.
 
 Browsing, search, saved items and the bag work without signing in.
 
-Payments use Stripe's payment sheet. While the store is in Stripe test mode,
-use card 4242 4242 4242 4242, any future expiry, any CVC, any ZIP; no real
-charge is made.
+Payments are live and any card entered is really charged, so you do not need
+to complete a purchase: the Stripe payment sheet can be closed without paying.
 
 Account deletion: Account tab → "Delete my account" → confirm.
 ```
 
-Remove the Stripe test-card paragraph once the server and build use live keys.
+(Live-payments paragraph replaced the test-card one on 2026-12-03.)
 learnnovice130@gmail.com is a Play Console admin user, not an app login; do not
 give it to reviewers.
 
@@ -242,6 +241,19 @@ Done:
 - Google Cloud project `modestummah` (Chrome slot `authuser=4`): new Android
   OAuth client "ModestApp Android (Play upload key)" with the upload SHA-1.
   The older client "ModestApp" holds the debug-key SHA-1.
+- 2026-12-02: owner uploaded the .aab to a Production draft release (1.0.0 (3)).
+  Play app-signing SHA-1 `D1:56:97:DE:9A:35:E7:38:72:0D:8B:3F:26:3D:34:5C:AA:16:BE:6D`;
+  Google Cloud client "ModestApp Android (Play app signing)" created with it.
+  Account is At Tayyibun LLC (organization): no 12-tester closed-test rule.
+- 2026-12-02 later: Sign in details saved (username + instructions; owner to
+  add the PASSWORD, row must read "Username / phone number, password,
+  instructions"). Target audience 18+, Data safety, trader status (trader,
+  Terms URL https://modestummah.com/terms), AI asset declaration (icon and
+  feature graphic labelled AI; screenshots not) all saved. Production release
+  3 (1.0.0): United States, release notes, no errors on preview, saved to
+  Publishing overview. NOT sent for review: owner decided to wait for Stripe
+  live. When live: rebuild with pk_live_ as versionCode 4, replace bundle in
+  this release, remove the test-card sentence from Sign in details, then send.
 
 Owner to do, in order:
 1. Internal testing → draft release → upload the .aab above (72 MB; the
@@ -251,7 +263,7 @@ Owner to do, in order:
 3. Google Cloud → Google Auth Platform → Branding (complete) → Audience →
    Publish app. It is in Testing with 0 test users, so Google sign-in fails for
    everyone (web and apps) until published.
-4. App content → Sign in details: username `admin@modestummah.com`, password
+4. App content → Sign in details: username `appreview@modestummah.com`, password
    from `APP_REVIEW_ACCOUNT.local.md`, instructions from section 4.
 5. Then Target audience (18+), then the final Data safety Save.
 6. Trader status (EU DSA): owner's decision; it publishes contact details.
@@ -267,3 +279,21 @@ Open issue: twice, on emulators under heavy load, the release build showed
 "Could not load the shop / Something went wrong" on launch while debug worked.
 Not reproduced in 7 instrumented launches afterwards. Watch for it on real
 devices.
+- 2026-12-02 (evening): review account switched to `appreview@modestummah.com`,
+  a new customer row in prod `users` (bcrypt 12, verified). Password in
+  `vibe_modest/APP_REVIEW_ACCOUNT.local.md` ("USE THIS ONE" section). Play
+  Sign in details username updated and saved; owner adds the password. Old
+  customer row `admin@` kept: it has 1 order.
+- 2026-12-03: owner entered the `appreview@` password in Play Sign in details
+  (row now "Username / phone number, password, instructions", saved, not sent)
+  and in App Store Connect (verified via API to match the local file). iOS
+  App Review notes for the Guideline 2.1 reply saved via API; copy in
+  `vibe_modest/APP_REVIEW_NOTES.local.md`. Still needed for iOS: device screen
+  recording link in the notes' first line, then Update Review / Resubmit.
+- 2026-12-03: Stripe live on prod. Bundle 1.0.0 (4) built with `pk_live_`
+  (API https://modestummah.com, upload key SHA-1 `57:41:...:42:C9`):
+  `/Volumes/Mac_main/Downloads_Ext/modestummah-android-1.0.0-4.aab`. Sign in
+  details: test-card paragraph replaced with the live-payments text above,
+  saved, not sent. Owner: Production release 3 -> replace the 1.0.0 (3) bundle
+  with 1.0.0 (4) (72 MB, too large for browser automation), then send for
+  review from Publishing overview.

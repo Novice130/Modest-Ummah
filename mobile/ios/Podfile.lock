@@ -123,6 +123,8 @@ PODS:
     - StripeUICore (= 26.3.0)
   - StripeUICore (26.3.0):
     - StripeCore (= 26.3.0)
+  - url_launcher_ios (0.0.1):
+    - Flutter
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
@@ -135,6 +137,7 @@ DEPENDENCIES:
   - sign_in_with_apple (from `.symlinks/plugins/sign_in_with_apple/ios`)
   - sqflite_darwin (from `.symlinks/plugins/sqflite_darwin/darwin`)
   - stripe_ios (from `.symlinks/plugins/stripe_ios/ios`)
+  - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
 
 SPEC REPOS:
   trunk:
@@ -179,6 +182,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/sqflite_darwin/darwin"
   stripe_ios:
     :path: ".symlinks/plugins/stripe_ios/ios"
+  url_launcher_ios:
+    :path: ".symlinks/plugins/url_launcher_ios/ios"
 
 SPEC CHECKSUMS:
   AppAuth: d4f13a8fe0baf391b2108511793e4b479691fb73
@@ -210,6 +215,7 @@ SPEC CHECKSUMS:
   StripePaymentSheet: 3a8dd413cef611d1e025c772a1dba6535a076d9c
   StripePaymentsUI: 967de780d7683b51323934d3c1e3406cb65038f1
   StripeUICore: ed84f5c88d867aaf6da98f49641a4da27dddaab8
+  url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
 
 PODFILE CHECKSUM: bd2311df1a0760eea8f94065ad16d79cedb2d028
 
