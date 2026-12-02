@@ -72,3 +72,4 @@ scripts/backups/
 PLAN_STAGE10_FINISH.md
 *.local.md
 loadtest/results/
+.superpowers/
