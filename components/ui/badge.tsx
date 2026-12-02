@@ -8,15 +8,18 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          'border-transparent bg-sage-300 text-navy-900',
+          'border-transparent bg-secondary text-secondary-foreground admin:bg-sage-300 admin:text-navy-900',
         secondary:
-          'border-transparent bg-rose-300 text-white',
+          'border-transparent bg-secondary text-foreground admin:bg-rose-300 admin:text-white',
         destructive:
-          'border-transparent bg-red-500 text-white',
-        outline: 'text-foreground border-sage-300',
-        navy: 'border-transparent bg-navy-900 text-white',
-        gold: 'border-transparent bg-gold-200 text-mocha-700',
-        success: 'border-transparent bg-green-500 text-white',
+          'border-transparent bg-destructive text-destructive-foreground admin:bg-red-500 admin:text-white',
+        outline: 'text-foreground border-border admin:border-sage-300',
+        /** Sale / "Save x%" on the storefront. */
+        sale: 'border-transparent bg-primary text-primary-foreground',
+        // navy/gold are returned by lib/order-status (shared with admin).
+        navy: 'border-transparent bg-primary text-primary-foreground admin:bg-navy-900 admin:text-white',
+        gold: 'border-transparent bg-highlight/25 text-foreground admin:bg-gold-200 admin:text-mocha-700',
+        success: 'border-transparent bg-success text-success-foreground admin:bg-green-500 admin:text-white',
       },
     },
     defaultVariants: {

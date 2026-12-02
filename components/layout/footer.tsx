@@ -83,7 +83,7 @@ export default function Footer() {
                 required
                 className="bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:ring-sage-300"
               />
-              <Button type="submit" variant="gold" className="shrink-0" disabled={subscribing || subscribed}>
+              <Button type="submit" className="shrink-0" disabled={subscribing || subscribed}>
                 {subscribing ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : subscribed ? (
