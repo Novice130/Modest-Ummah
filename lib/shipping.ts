@@ -20,6 +20,8 @@
  * Parcel weight/box: lib/parcel.ts (single source of truth).
  */
 
+import { FREE_SHIPPING_THRESHOLD } from '@/lib/store-policy';
+
 const PIRATE_SHIP_API_URL = 'https://api.pirateship.com/v1';
 
 export interface ShippingAddress {
@@ -534,7 +536,7 @@ export function getFreeShippingInfo(subtotal: number, country?: string | null): 
   threshold: number;
   amountNeeded: number;
 } {
-  const threshold = 75; // $75 for free shipping
+  const threshold = FREE_SHIPPING_THRESHOLD;
   return {
     eligible: isUnitedStates(country) && subtotal >= threshold,
     threshold,

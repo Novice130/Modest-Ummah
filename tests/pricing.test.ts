@@ -11,6 +11,7 @@ vi.mock('@/lib/taxcloud', () => ({ calculateTax: async () => ({ totalTax: 0 }) }
 
 import { resolveCheckoutOrder } from '@/lib/pricing';
 import { getFreeShippingInfo, getShippingRates } from '@/lib/shipping';
+import { FREE_SHIPPING_THRESHOLD, RETURN_WINDOW_DAYS, SHIPPING_PROMISE } from '@/lib/store-policy';
 import { products, productVariants } from '@/lib/schema';
 import { createFakeDb } from './helpers/fake-db';
 
@@ -137,5 +138,19 @@ describe('shipping policy (app/shipping/page.tsx)', () => {
     h.fake.seed(products, [product()]);
     const { country: _country, ...noCountry } = address();
     expect((await resolve({ shippingAddress: noCountry })).shipping).toBe(9.99);
+  });
+});
+
+describe('store promises come from one place', () => {
+  it('server free-shipping rule uses the shared threshold', () => {
+    expect(FREE_SHIPPING_THRESHOLD).toBe(75);
+    expect(getFreeShippingInfo(0).threshold).toBe(FREE_SHIPPING_THRESHOLD);
+    expect(getFreeShippingInfo(FREE_SHIPPING_THRESHOLD).eligible).toBe(true);
+    expect(getFreeShippingInfo(FREE_SHIPPING_THRESHOLD - 0.01).eligible).toBe(false);
+  });
+
+  it('customer-facing promise matches the numbers', () => {
+    expect(RETURN_WINDOW_DAYS).toBe(30);
+    expect(SHIPPING_PROMISE).toBe('Free US shipping over $75 · 30-day returns');
   });
 });
