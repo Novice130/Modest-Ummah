@@ -82,10 +82,7 @@ export const metadata: Metadata = {
     },
   },
   manifest: '/manifest.json',
-  icons: {
-    icon: '/icon.svg',
-    apple: '/apple-icon.svg',
-  },
+  // Icons come from the file convention: app/icon.png, app/apple-icon.png.
 };
 
 export const viewport: Viewport = {

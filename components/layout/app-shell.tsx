@@ -54,7 +54,7 @@ export default function AppShell({
     <>
       <Header categories={categories} />
       <main className="flex-1">{children}</main>
-      <Footer />
+      <Footer categories={categories} />
       <CartDrawer />
     </>
   );
