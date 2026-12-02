@@ -60,6 +60,14 @@ android {
         }
     }
 
+    lint {
+        // Release builds run lintVital on every plugin. stripe_android's lint
+        // classpath includes com.google.android.gms:play-services-tapandpay,
+        // which is not on Google Maven, so that check cannot resolve and fails
+        // the build. Run `./gradlew :app:lint` by hand to lint the app itself.
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // Never falls back to the debug keys: see the check below.

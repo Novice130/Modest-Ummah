@@ -105,6 +105,10 @@ class _ProductBodyState extends ConsumerState<_ProductBody> {
           content: Text('Added to cart', style: theme.textTheme.bodySmall),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
+          // Flutter keeps a SnackBar with an action on screen until it is
+          // dismissed (persist defaults to true when action is set). This one
+          // then followed the customer to the bag and covered Checkout.
+          persist: false,
           action: SnackBarAction(
             label: 'VIEW',
             onPressed: () => context.go('/bag'),
