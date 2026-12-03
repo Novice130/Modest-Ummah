@@ -30,6 +30,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCartStore, useAuthStore } from '@/lib/store';
 import { formatPrice, generateOrderId, getValidImageSrc } from '@/lib/utils';
 import { markPaymentReady, trackCheckoutStarted } from '@/lib/analytics';
+import { stripeAppearance } from '@/lib/stripe-appearance';
+import { useTheme } from 'next-themes';
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -129,6 +131,8 @@ function PaymentForm({ clientSecret, onSuccess }: { clientSecret: string; onSucc
 
 export default function CheckoutForm() {
   const router = useRouter();
+  // Only for the Stripe iframe theme (appearance), not checkout logic.
+  const { resolvedTheme } = useTheme();
   const { items, getSubtotal, clearCart } = useCartStore();
   const { user } = useAuthStore();
   const [step, setStep] = useState<'info' | 'shipping' | 'payment'>('info');
@@ -675,13 +679,7 @@ export default function CheckoutForm() {
                   stripe={stripePromise}
                   options={{
                     clientSecret,
-                    appearance: {
-                      theme: 'stripe',
-                      variables: {
-                        colorPrimary: '#5A2346',
-                        borderRadius: '12px',
-                      },
-                    },
+                    appearance: stripeAppearance(resolvedTheme === 'dark'),
                   }}
                 >
                   <PaymentForm

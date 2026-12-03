@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,6 +8,7 @@ import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCartStore } from '@/lib/store';
 import { formatPrice, getValidImageSrc } from '@/lib/utils';
+import { FOCUSABLE, wrapFocus } from '@/lib/focus-trap';
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getSubtotal } = useCartStore();
@@ -24,14 +25,30 @@ export default function CartDrawer() {
     };
   }, [isOpen]);
 
-  // Escape closes the drawer, like the site's other dialogs.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // A modal panel: focus moves in on open, Tab stays inside, Escape closes,
+  // and focus returns to whatever opened the bag.
   useEffect(() => {
     if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeCart();
+      if (e.key !== 'Tab' || !panelRef.current) return;
+      const focusables = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+      const target = wrapFocus(focusables, document.activeElement, e.shiftKey);
+      if (target) {
+        e.preventDefault();
+        target.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      opener?.focus?.();
+    };
   }, [isOpen, closeCart]);
 
   const subtotal = getSubtotal();
@@ -55,6 +72,7 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 26, stiffness: 220 }}
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="cart-drawer-title"
@@ -70,6 +88,7 @@ export default function CartDrawer() {
               <Button
                 variant="ghost"
                 size="icon"
+                ref={closeRef}
                 onClick={closeCart}
                 aria-label="Close bag"
               >

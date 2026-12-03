@@ -95,7 +95,9 @@ test('buy a product with a test card and see the order in admin', async ({ page,
     if ((await sizes.count()) > 0) await sizes.first().click();
 
     await page.getByRole('button', { name: 'Add to bag', exact: true }).click();
-    await page.getByRole('link', { name: 'Go to checkout', exact: true }).click();
+    // The product page confirms with a toast; its "View bag" opens the drawer.
+    await page.getByRole('button', { name: 'View bag', exact: true }).click();
+    await page.getByRole('dialog', { name: /bag/i }).getByRole('link', { name: 'Go to checkout', exact: true }).click();
     await expect(page).toHaveURL(/\/checkout$/);
   });
 
