@@ -707,7 +707,7 @@ export default function CheckoutForm() {
       </div>
 
       {/* Right Column - Order Summary */}
-      <div className="lg:sticky lg:top-28 h-fit order-first lg:order-none">
+      <div className="lg:sticky lg:top-28 h-fit">
         <Card>
           <CardHeader>
             <CardTitle>Order Summary</CardTitle>
