@@ -148,6 +148,13 @@ from `globals.css` and `palette.dart` once nothing references them.
 
 ### Home hero
 
+> **Changed 2026-12-03 by the owner:** the hero now has a photo in the
+> background (`public/images/hero-bg.jpg`). Phones: full-bleed photo, copy on
+> top and actions at the bottom over soft scrims in the page colour. Tablet
+> and desktop: photo on the right ~58%, fading into the band, copy left. Still
+> no dark overlay. The two-column product-photo layout below is superseded;
+> the copy, button, link and trust points are unchanged.
+
 - No full-bleed photo and no dark overlay. Two-column on desktop (copy left,
   2–3 real product photos right, rounded corners); stacked on phones (copy,
   then photos).

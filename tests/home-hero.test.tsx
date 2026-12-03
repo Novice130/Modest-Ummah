@@ -31,10 +31,21 @@ describe('home hero', () => {
     expect(html).toContain('Secure checkout');
   });
 
-  it('shows real product photos without a dark overlay or unsold categories', () => {
-    expect(html).toContain('/images/hero/abaya.jpg');
-    expect(html).toContain('/images/hero/sapphire-set.jpg');
-    expect(html).not.toContain('bg-gradient');
+  it('sets one decorative photo behind the copy, on a light scrim, never a dark overlay', () => {
+    const images = html.match(/<img[^>]*>/g) ?? [];
+    expect(images).toHaveLength(1);
+    expect(images[0]).toContain('src="/images/hero-bg.jpg"');
+    expect(images[0]).toContain('alt=""');
+    expect(images[0]).toMatch(/object-cover/);
+    // The scrim fades from the page colour, so text keeps its contrast in
+    // light and dark themes without darkening the photo.
+    expect(html).toMatch(/from-background/);
+    expect(html).not.toMatch(/(bg|from|via|to)-black/);
     expect(html).not.toMatch(/thobe|hijab/i);
+  });
+
+  it('keeps the headline as the only h1, above the photo in reading order', () => {
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('Shop abayas'));
   });
 });
