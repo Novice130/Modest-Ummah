@@ -310,7 +310,7 @@ class _Gallery extends StatelessWidget {
                   const Spacer(),
                   _GlassButton(
                     icon: saved ? Icons.favorite : Icons.favorite_border,
-                    tint: saved ? Brand.sale : null,
+                    tint: saved ? Theme.of(context).colorScheme.primary : null,
                     tooltip: saved ? 'Remove from saved' : 'Save',
                     onTap: onToggleSaved,
                   ),
@@ -491,8 +491,8 @@ class _Summary extends StatelessWidget {
             if (p.onSale)
               _Badge(
                 label: percent == null ? 'Sale' : 'Sale · $percent% off',
-                background: dealTint(context),
-                foreground: dealColor(context),
+                background: saleTint(context),
+                foreground: saleColor(context),
               ),
             if (!p.inStock)
               _Badge(
@@ -519,7 +519,7 @@ class _Summary extends StatelessWidget {
               style: AppText.price.copyWith(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
-                color: p.onSale ? dealColor(context) : theme.colorScheme.onSurface,
+                color: p.onSale ? saleColor(context) : theme.colorScheme.onSurface,
               ),
             ),
             if (p.onSale && p.displayCompareAt != null) ...[
@@ -538,7 +538,7 @@ class _Summary extends StatelessWidget {
               Text(
                 '($percent% off)',
                 style: AppText.bodySmall.copyWith(
-                  color: dealColor(context),
+                  color: saleColor(context),
                   fontWeight: FontWeight.w600,
                 ),
               ),

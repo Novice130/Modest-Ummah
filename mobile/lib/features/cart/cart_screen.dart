@@ -117,7 +117,7 @@ class _CartCard extends ConsumerWidget {
                   '${p.displayPrice} each'
                   '${p.inStock ? '' : ' · sold out'}',
                   style: AppText.bodySmall.copyWith(
-                    color: p.inStock ? muted : Brand.sale,
+                    color: p.inStock ? muted : theme.colorScheme.error,
                   ),
                 ),
                 const SizedBox(height: 12),

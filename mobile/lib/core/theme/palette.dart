@@ -1,31 +1,37 @@
 import 'package:flutter/material.dart';
 
-/// The brand palette, carried over from the web storefront so the app and the
-/// site read as one thing.
+/// Plum & rose gold, the same tokens as the web storefront (app/globals.css,
+/// docs/superpowers/specs/2026-12-03-storefront-redesign-design.md).
 abstract final class Brand {
-  static const gold = Color(0xFFC9A227);
-  static const charcoal = Color(0xFF2D2D2D);
-  static const cream = Color(0xFFFAF8F5);
+  // Light
+  static const plum = Color(0xFF5A2346);
+  static const plumPressed = Color(0xFF4A1C3A);
 
-  static const ink = Color(0xFF141414);
-  static const inkMuted = Color(0xFF6B6B6B);
+  /// Rose gold from the logo: fills, borders, icons. Never text on cream.
+  static const roseGold = Color(0xFFC98B6B);
 
-  static const paperDark = Color(0xFF0E0E0E);
-  static const surfaceDark = Color(0xFF1A1A1A);
-  static const inkDark = Color(0xFFF2F0ED);
-  static const inkMutedDark = Color(0xFF9A9A9A);
+  /// Rose gold deepened to 3:1 on cream, for focus rings and input focus.
+  static const roseGoldDeep = Color(0xFFA86E50);
 
-  static const hairline = Color(0x14000000);
-  static const hairlineDark = Color(0x1FFFFFFF);
+  static const page = Color(0xFFFCF8F6);
+  static const raised = Color(0xFFF4E9EC);
+  static const surface = Color(0xFFFFFFFF);
+  static const ink = Color(0xFF22161D);
+  static const inkMuted = Color(0xFF5A4852);
+  static const hairline = Color(0x1A22161D);
+  static const error = Color(0xFFB3261E);
+  static const success = Color(0xFF2F6B4F);
 
-  static const sale = Color(0xFFB3261E);
+  // Dark
+  static const pageDark = Color(0xFF1A1116);
+  static const surfaceDark = Color(0xFF221720);
+  static const raisedDark = Color(0xFF2A1C24);
+  static const inkDark = Color(0xFFF6EBEF);
+  static const inkMutedDark = Color(0xFFCDB7C2);
 
-  /// Marketplace chrome: the deal badge and the page backdrop the white
-  /// product cards sit on.
-  static const deal = Color(0xFF2E7D5B);
-  static const dealTint = Color(0xFFE4F1EA);
-  static const dealDark = Color(0xFF5FBE92);
-  static const dealTintDark = Color(0x1F5FBE92);
-  static const backdrop = Color(0xFFF0EDE8);
-  static const backdropDark = Color(0xFF070707);
+  /// Light rose gold buttons with dark text, so they still dominate on plum-black.
+  static const primaryDark = Color(0xFFE2B39A);
+  static const hairlineDark = Color(0x1FF6EBEF);
+  static const errorDark = Color(0xFFF2B8B5);
+  static const successDark = Color(0xFF8FD1AE);
 }

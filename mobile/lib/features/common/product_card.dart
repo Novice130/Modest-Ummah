@@ -88,7 +88,7 @@ class ProductCard extends ConsumerWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                     decoration: BoxDecoration(
-                      color: dealColor(context),
+                      color: saleColor(context),
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Text(
@@ -154,7 +154,7 @@ class ProductCard extends ConsumerWidget {
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: product.onSale
-                              ? dealColor(context)
+                              ? saleColor(context)
                               : theme.colorScheme.onSurface,
                         ),
                       ),
@@ -231,7 +231,7 @@ class _SaveButton extends StatelessWidget {
         child: Icon(
           saved ? Icons.favorite : Icons.favorite_border,
           size: 15,
-          color: saved ? Brand.sale : theme.colorScheme.onSurface,
+          color: saved ? theme.colorScheme.primary : theme.colorScheme.onSurface,
         ),
       ),
     );

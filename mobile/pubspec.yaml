@@ -51,9 +51,9 @@ flutter:
   fonts:
     # Variable fonts — one file per family covers every weight the app uses,
     # which is smaller than shipping four static cuts each.
-    - family: PlayfairDisplay
+    - family: CormorantGaramond
       fonts:
-        - asset: assets/fonts/PlayfairDisplay-Variable.ttf
-    - family: Inter
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+    - family: DMSans
       fonts:
-        - asset: assets/fonts/Inter-Variable.ttf
+        - asset: assets/fonts/DMSans-Variable.ttf
