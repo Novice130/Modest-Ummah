@@ -21,7 +21,18 @@ const PROMISES = [
   {
     icon: Mail,
     title: 'Real people',
-    description: 'Questions? support@modestummah.com',
+    description: (
+      <>
+        Questions?{' '}
+        {/* <wbr>: on narrow phones the address breaks after the @, not off-screen. */}
+        <a
+          href="mailto:support@modestummah.com"
+          className="font-medium text-foreground underline underline-offset-4 decoration-1 hover:text-primary"
+        >
+          support@<wbr />modestummah.com
+        </a>
+      </>
+    ),
   },
 ];
 
@@ -34,12 +45,12 @@ export default function Features() {
           {PROMISES.map((p) => (
             <li
               key={p.title}
-              className="flex flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-3"
+              className="flex min-w-0 flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-3"
             >
               <span className="inline-flex items-center justify-center h-12 w-12 shrink-0 rounded-full bg-secondary">
                 <p.icon aria-hidden className="h-5 w-5 text-primary" />
               </span>
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-body text-[15px] font-bold">{p.title}</h3>
                 <p className="text-sm text-muted-foreground mt-0.5">{p.description}</p>
               </div>
