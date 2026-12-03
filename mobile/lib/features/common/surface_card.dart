@@ -15,6 +15,7 @@ class SurfaceCard extends StatelessWidget {
     this.radius = 16,
     this.clip = false,
     this.onTap,
+    this.color,
   });
 
   final Widget child;
@@ -28,6 +29,9 @@ class SurfaceCard extends StatelessWidget {
 
   final VoidCallback? onTap;
 
+  /// Fill; defaults to the theme surface. Summaries use the blush `raised`.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -39,7 +43,7 @@ class SurfaceCard extends StatelessWidget {
       padding: padding,
       clipBehavior: clip ? Clip.antiAlias : Clip.none,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: color ?? theme.colorScheme.surface,
         borderRadius: borderRadius,
         border: Border.all(color: isDark ? Brand.hairlineDark : Brand.hairline),
       ),

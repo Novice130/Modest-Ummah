@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/providers/providers.dart';
+import '../../core/store_policy.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/palette.dart';
 import '../../data/models/models.dart';
@@ -247,7 +248,9 @@ class _CheckoutBar extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 10),
+              _FreeShippingProgress(subtotal: subtotal),
+              const SizedBox(height: 6),
               // Said plainly, because a total that grows at the next step
               // without warning is the most common cart abandonment.
               Align(
@@ -259,22 +262,57 @@ class _CheckoutBar extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               SizedBox(
-                height: 50,
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () => openCheckout(context, ref),
-                  style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                  child: const Text('Checkout'),
+                  child: const Text('Go to checkout'),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// How far the bag is from free US shipping. An estimate: the server applies
+/// the rule after discounts (lib/shipping.ts), so the wording stays soft.
+class _FreeShippingProgress extends StatelessWidget {
+  const _FreeShippingProgress({required this.subtotal});
+
+  final double subtotal;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final remaining = kFreeShippingThreshold - subtotal;
+    final reached = remaining <= 0;
+    final progress = (subtotal / kFreeShippingThreshold).clamp(0.0, 1.0);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          reached
+              ? 'Free US shipping applies.'
+              : 'Add \$${remaining.toStringAsFixed(2)} more for free US shipping.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 6,
+            color: Brand.roseGold,
+            backgroundColor: saleTint(context),
+            semanticsLabel: 'Progress to free shipping, $kFreeShippingShort',
+          ),
+        ),
+      ],
     );
   }
 }

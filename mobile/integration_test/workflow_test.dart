@@ -104,7 +104,7 @@ void main() {
     debugPrint('Step 5 PASSED: Product detail opened');
 
     // 6. Add to Cart
-    final addToCartBtn = find.widgetWithText(FilledButton, 'Add to cart');
+    final addToCartBtn = find.widgetWithText(FilledButton, 'Add to bag');
     if (addToCartBtn.evaluate().isNotEmpty) {
       await tester.tap(addToCartBtn);
       await tester.pumpAndSettle(const Duration(seconds: 2));
@@ -118,7 +118,7 @@ void main() {
     debugPrint('Step 7 PASSED: Cart screen displayed');
 
     // 8. Proceed to Checkout
-    final checkoutBtn = find.widgetWithText(FilledButton, 'Checkout');
+    final checkoutBtn = find.widgetWithText(FilledButton, 'Go to checkout');
     expect(checkoutBtn, findsOneWidget);
     await tester.tap(checkoutBtn);
     await tester.pumpAndSettle(const Duration(seconds: 2));
@@ -149,7 +149,7 @@ void main() {
     debugPrint('Step 9 PASSED: Checkout form filled');
 
     // 10. Tap "Continue to payment"
-    final payBtn = find.widgetWithText(FilledButton, 'Continue to payment');
+    final payBtn = find.widgetWithText(FilledButton, 'Go to payment');
     expect(payBtn, findsOneWidget);
     await tester.tap(payBtn);
     // Allow network call to create payment intent and initialize Stripe

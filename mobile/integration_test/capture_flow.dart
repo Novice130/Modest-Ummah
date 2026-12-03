@@ -51,7 +51,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
     // Add to cart
-    final addToCartBtn = find.widgetWithText(FilledButton, 'Add to cart');
+    final addToCartBtn = find.widgetWithText(FilledButton, 'Add to bag');
     if (addToCartBtn.evaluate().isNotEmpty) {
       await tester.tap(addToCartBtn, warnIfMissed: false);
       await tester.pumpAndSettle(const Duration(seconds: 2));
@@ -88,7 +88,7 @@ void main() {
     debugPrint('CAPTURED: 04_bag');
 
     // 5. Checkout Screen
-    final checkoutBtn = find.widgetWithText(FilledButton, 'Checkout');
+    final checkoutBtn = find.widgetWithText(FilledButton, 'Go to checkout');
     if (checkoutBtn.evaluate().isNotEmpty) {
       await tester.tap(checkoutBtn, warnIfMissed: false);
       await tester.pumpAndSettle(const Duration(seconds: 2));

@@ -194,6 +194,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               // What is being bought, before what it costs to ship it: the
               // order recap is the first thing a shopper checks here.
               SurfaceCard(
+                color: saleTint(context),
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,22 +309,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
-                  height: 50,
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: _busy ? null : _pay,
-                    style: FilledButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
                     child: _busy
                         ? const SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Continue to payment'),
+                        : const Text('Go to payment'),
                   ),
                 ),
               ],

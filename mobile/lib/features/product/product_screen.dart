@@ -103,7 +103,7 @@ class _ProductBodyState extends ConsumerState<_ProductBody> {
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text('Added to cart', style: theme.textTheme.bodySmall),
+          content: Text('Added to bag', style: theme.snackBarTheme.contentTextStyle),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
           // Flutter keeps a SnackBar with an action on screen until it is
@@ -111,7 +111,7 @@ class _ProductBodyState extends ConsumerState<_ProductBody> {
           // then followed the customer to the bag and covered Checkout.
           persist: false,
           action: SnackBarAction(
-            label: 'VIEW',
+            label: 'View bag',
             onPressed: () => context.go('/bag'),
           ),
         ),
@@ -709,47 +709,27 @@ class _BuyActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final enabled = product.inStock;
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(999));
-
-    if (!enabled) {
-      return SizedBox(
-        height: 50,
+    if (!product.inStock) {
+      return const SizedBox(
         width: double.infinity,
-        child: FilledButton(
-          onPressed: null,
-          style: FilledButton.styleFrom(shape: shape),
-          child: const Text('SOLD OUT'),
-        ),
+        child: FilledButton(onPressed: null, child: Text('Sold out')),
       );
     }
 
-    return Row(
+    // One filled plum pill (the main action), the express path outlined
+    // below it. Shapes and heights come from the theme.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SizedBox(
-            height: 50,
-            child: FilledButton(
-              onPressed: onAdd,
-              style: FilledButton.styleFrom(shape: shape),
-              child: const Text('Add to cart'),
-            ),
-          ),
+        FilledButton.icon(
+          onPressed: onAdd,
+          icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+          label: const Text('Add to bag'),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: SizedBox(
-            height: 50,
-            child: OutlinedButton(
-              onPressed: onBuyNow,
-              style: OutlinedButton.styleFrom(
-                shape: shape,
-                side: BorderSide(color: theme.colorScheme.onSurface),
-              ),
-              child: const Text('Buy it now'),
-            ),
-          ),
+        const SizedBox(height: 10),
+        OutlinedButton(
+          onPressed: onBuyNow,
+          child: const Text('Buy it now'),
         ),
       ],
     );
@@ -782,10 +762,27 @@ class _StickyBuyBar extends StatelessWidget {
       ),
       child: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        child: _BuyActions(
-          product: product,
-          onAdd: onAdd,
-          onBuyNow: onBuyNow,
+        // Price + the one main action. "Buy it now" stays in the page body.
+        child: Row(
+          children: [
+            Text(
+              product.displayPrice,
+              style: AppText.price.copyWith(
+                fontSize: 18,
+                color: product.onSale
+                    ? saleColor(context)
+                    : theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: product.inStock ? onAdd : null,
+                icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+                label: Text(product.inStock ? 'Add to bag' : 'Sold out'),
+              ),
+            ),
+          ],
         ),
       ),
     );
