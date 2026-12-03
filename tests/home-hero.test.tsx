@@ -1,10 +1,14 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 // next/image needs the Next runtime config; a plain <img> is enough here.
 vi.mock('next/image', () => ({
   // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-  default: ({ priority: _p, fill: _f, ...props }: Record<string, unknown>) => <img {...(props as object)} />,
+  default: ({ priority: _p, fill: _f, placeholder, blurDataURL, ...props }: Record<string, unknown>) => (
+    <img data-placeholder={placeholder as string} data-blur={blurDataURL ? 'set' : undefined} {...(props as object)} />
+  ),
 }));
 
 import Hero from '@/components/home/hero';
@@ -48,4 +52,35 @@ describe('home hero', () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('Shop abayas'));
   });
+
+  it('shows a blurred preview at once while the photo loads', () => {
+    const img = html.match(/<img[^>]*>/)![0];
+    expect(img).toContain('data-placeholder="blur"');
+    expect(img).toContain('data-blur="set"');
+  });
 });
+
+/** Width and height from a JPEG's start-of-frame marker. */
+function jpegSize(file: string): { width: number; height: number } {
+  const b = readFileSync(file);
+  let i = 2;
+  while (i < b.length) {
+    const marker = b[i + 1];
+    const len = b.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xc3) return { height: b.readUInt16BE(i + 5), width: b.readUInt16BE(i + 7) };
+    i += 2 + len;
+  }
+  throw new Error('no SOF marker');
+}
+
+describe('hero photo file', () => {
+  // The image optimiser resizes the original on each first request per width;
+  // a 3840 px original took 4 s on staging. 1800 px covers a 3x phone (the
+  // photo is ~480 css px wide there) and a 2x desktop (58% of 1440 px).
+  it('is no larger than the page needs', () => {
+    const { width } = jpegSize(path.resolve(__dirname, '../public/images/hero-bg.jpg'));
+    expect(width).toBeLessThanOrEqual(1800);
+    expect(width).toBeGreaterThanOrEqual(1600);
+  });
+});
+
