@@ -87,7 +87,7 @@ export default function AccountPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-muted/30 flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-sage-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -103,8 +103,8 @@ export default function AccountPage() {
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-sage-300 flex items-center justify-center">
-              <User className="h-8 w-8 text-navy-900" />
+            <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center">
+              <User className="h-8 w-8 text-primary" />
             </div>
             <div>
               <h1 className="font-heading text-2xl">{displayUser.name}</h1>
@@ -122,25 +122,25 @@ export default function AccountPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <Card>
             <CardContent className="pt-6 text-center">
-              <p className="text-3xl font-bold text-sage-600">{stats.totalOrders}</p>
+              <p className="text-3xl font-bold text-primary">{stats.totalOrders}</p>
               <p className="text-sm text-muted-foreground">Total Orders</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6 text-center">
-              <p className="text-3xl font-bold text-sage-600">{stats.wishlistItems}</p>
+              <p className="text-3xl font-bold text-primary">{stats.wishlistItems}</p>
               <p className="text-sm text-muted-foreground">Wishlist Items</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6 text-center">
-              <p className="text-3xl font-bold text-sage-600">{stats.savedAddresses}</p>
+              <p className="text-3xl font-bold text-primary">{stats.savedAddresses}</p>
               <p className="text-sm text-muted-foreground">Saved Addresses</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6 text-center">
-              <p className="text-3xl font-bold text-sage-600">{stats.rewardPoints}</p>
+              <p className="text-3xl font-bold text-primary">{stats.rewardPoints}</p>
               <p className="text-sm text-muted-foreground">Reward Points</p>
             </CardContent>
           </Card>
@@ -150,11 +150,11 @@ export default function AccountPage() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {accountLinks.map((link) => (
             <Link key={link.href} href={link.href}>
-              <Card className="h-full hover:border-sage-300 transition-colors cursor-pointer">
+              <Card className="h-full hover:border-primary/50 transition-colors cursor-pointer">
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-lg bg-sage-100 dark:bg-sage-900/30 flex items-center justify-center shrink-0">
-                      <link.icon className="h-6 w-6 text-sage-600" />
+                    <div className="w-12 h-12 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+                      <link.icon className="h-6 w-6 text-primary" />
                     </div>
                     <div>
                       <h3 className="font-medium mb-1">{link.title}</h3>

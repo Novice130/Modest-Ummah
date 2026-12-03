@@ -93,7 +93,7 @@ export function ContactForm() {
           id="message"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full min-h-[150px] px-3 py-2 border rounded-md resize-y focus:outline-none focus:ring-2 focus:ring-sage-300"
+          className="w-full min-h-[150px] px-3 py-2 border rounded-md resize-y focus:outline-none focus:ring-2 focus:ring-ring"
           placeholder="Tell us more about your inquiry..."
           required
         />

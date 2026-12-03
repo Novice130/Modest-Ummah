@@ -75,7 +75,7 @@ export default function PrivacyPage() {
           <p className="text-muted-foreground">
             You can request a copy of your data, ask us to correct it, or ask us to delete
             your account at any time by contacting us at{' '}
-            <a href="mailto:support@modestummah.com" className="text-sage-600 hover:underline">
+            <a href="mailto:support@modestummah.com" className="text-primary hover:underline">
               support@modestummah.com
             </a>
             .
@@ -97,10 +97,10 @@ export default function PrivacyPage() {
           <h2 className="font-heading text-xl mb-3">Contact</h2>
           <p className="text-muted-foreground">
             Questions about this policy? Email{' '}
-            <a href="mailto:support@modestummah.com" className="text-sage-600 hover:underline">
+            <a href="mailto:support@modestummah.com" className="text-primary hover:underline">
               support@modestummah.com
             </a>{' '}
-            or visit our <Link href="/contact" className="text-sage-600 hover:underline">contact page</Link>.
+            or visit our <Link href="/contact" className="text-primary hover:underline">contact page</Link>.
           </p>
         </section>
       </div>

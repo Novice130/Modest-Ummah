@@ -31,13 +31,13 @@ export default function AboutPage() {
   return (
     <div>
       {/* Hero */}
-      <section className="bg-navy-900 text-white py-20">
+      <section className="bg-secondary text-foreground py-20">
         <div className="container-custom">
           <div className="max-w-3xl">
             <h1 className="font-heading text-4xl md:text-5xl mb-6">
               Modest Fashion for the Modern Muslim
             </h1>
-            <p className="text-xl text-white/80">
+            <p className="text-xl text-muted-foreground">
               Modest Ummah was born from a simple belief: that modesty and style can coexist 
               beautifully. We create clothing and accessories that help you express your 
               faith with confidence.
@@ -70,9 +70,9 @@ export default function AboutPage() {
               </div>
             </div>
             <div className="relative aspect-square bg-muted rounded-2xl overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-sage-300 to-navy-900 opacity-20" />
+              <div className="absolute inset-0 bg-secondary" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="font-heading text-6xl text-sage-300/20">Modest Ummah</span>
+                <span className="font-heading text-6xl text-primary/15">Modest Ummah</span>
               </div>
             </div>
           </div>
@@ -91,8 +91,8 @@ export default function AboutPage() {
           <div className="grid md:grid-cols-3 gap-8">
             {values.map((value) => (
               <div key={value.title} className="text-center">
-                <div className="w-16 h-16 bg-sage-100 dark:bg-sage-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <value.icon className="h-8 w-8 text-sage-600" />
+                <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                  <value.icon className="h-8 w-8 text-primary" />
                 </div>
                 <h3 className="font-heading text-xl mb-2">{value.title}</h3>
                 <p className="text-sm text-muted-foreground">{value.description}</p>
@@ -103,7 +103,7 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 md:py-24 bg-sage-100 dark:bg-sage-950/30">
+      <section className="py-16 md:py-24 bg-secondary">
         <div className="container-custom text-center">
           <h2 className="font-heading text-3xl md:text-4xl mb-4">
             Join the Modest Ummah Family

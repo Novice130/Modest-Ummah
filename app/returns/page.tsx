@@ -68,11 +68,11 @@ export default function ReturnsPage() {
           <h2 className="font-heading text-xl mb-3">Questions?</h2>
           <p className="text-muted-foreground">
             Email{' '}
-            <a href="mailto:support@modestummah.com" className="text-sage-600 hover:underline">
+            <a href="mailto:support@modestummah.com" className="text-primary hover:underline">
               support@modestummah.com
             </a>{' '}
             or see our{' '}
-            <Link href="/shipping" className="text-sage-600 hover:underline">shipping page</Link>.
+            <Link href="/shipping" className="text-primary hover:underline">shipping page</Link>.
           </p>
         </section>
       </div>

@@ -789,7 +789,7 @@ export default function CheckoutForm() {
             {selectedShipping && step !== 'info' && (
               <div className="bg-secondary rounded-xl p-3">
                 <div className="flex items-center gap-2 text-sm">
-                  <Package className="h-4 w-4 text-sage-600" />
+                  <Package className="h-4 w-4 text-primary" />
                   <span>
                     {selectedShipping.serviceName} - 
                     {selectedShipping.estimatedDays === 1 

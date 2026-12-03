@@ -50,7 +50,7 @@ export default function ForgotPasswordForm() {
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
         <Link href="/" className="inline-block mx-auto mb-2">
-          <img src="/images/logo.png" alt="Modest Ummah" className="w-16 h-16 mx-auto rounded-full shadow-md ring-1 ring-border/50" />
+          <img src="/images/logo-square.png" alt="Modest Ummah" width={64} height={64} className="w-16 h-16 mx-auto rounded-xl ring-1 ring-black/5" />
         </Link>
         <CardTitle className="font-heading text-2xl">Forgot Password</CardTitle>
         <CardDescription>We&apos;ll email you a link to choose a new one</CardDescription>
@@ -92,7 +92,7 @@ export default function ForgotPasswordForm() {
         )}
       </CardContent>
       <CardFooter className="justify-center">
-        <Link href="/auth/login" className="text-sm text-sage-600 hover:underline font-medium">
+        <Link href="/auth/login" className="text-sm text-primary hover:underline font-medium">
           Back to sign in
         </Link>
       </CardFooter>

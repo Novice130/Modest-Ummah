@@ -91,21 +91,6 @@
   --font-heading: var(--font-cormorant), Georgia, 'Times New Roman', serif;
   --font-body: var(--font-dm-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
   
-  /* Etsy Marketplace Brand Colors */
-  --color-deal: #2E7D5B;
-  --color-deal-dark: #5FBE92;
-  --color-deal-tint: #E4F1EA;
-  --color-deal-tint-dark: rgba(95, 190, 146, 0.12);
-  --color-backdrop: #F0EDE8;
-  --color-backdrop-dark: #070707;
-  --color-ink: #141414;
-  --color-ink-muted: #6B6B6B;
-  --color-hairline: rgba(0, 0, 0, 0.08);
-  --color-hairline-dark: rgba(255, 255, 255, 0.12);
-  --color-brand-gold: #C9A227;
-  --color-brand-charcoal: #2D2D2D;
-  --color-brand-cream: #FAF8F5;
-
   /* Border Radius */
   --radius: 1rem;
   --radius-2xl: 1.5rem;
@@ -342,48 +327,6 @@ html:has([data-admin-theme]) :is(h1, h2, h3, h4, h5, h6) {
     padding-left: 2rem;
     padding-right: 2rem;
   }
-}
-
-.btn-primary {
-  background-color: #141414;
-  color: #ffffff;
-  transition: all 0.2s ease;
-  padding: 0.75rem 1.5rem;
-  border-radius: 9999px;
-  font-weight: 600;
-}
-
-.dark .btn-primary {
-  background-color: #FAF8F5;
-  color: #141414;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-}
-
-.btn-secondary {
-  background-color: hsl(var(--card));
-  color: hsl(var(--foreground));
-  border: 1px solid hsl(var(--border));
-  transition: all 0.2s ease;
-  padding: 0.75rem 1.5rem;
-  border-radius: 9999px;
-  font-weight: 600;
-}
-
-.btn-secondary:hover {
-  background-color: hsl(var(--muted));
-}
-
-.link-hover:hover {
-  color: var(--color-sage-400);
-  transition: color 0.2s;
-}
-
-.card-hover:hover {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.3s;
 }
 
 .skeleton {

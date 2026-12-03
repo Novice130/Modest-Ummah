@@ -54,7 +54,7 @@ export default function ShippingPage() {
           <p className="text-muted-foreground">
             You will receive a tracking number by email as soon as your order ships. You can
             also see tracking details in your{' '}
-            <Link href="/account/orders" className="text-sage-600 hover:underline">
+            <Link href="/account/orders" className="text-primary hover:underline">
               order history
             </Link>
             .
@@ -65,7 +65,7 @@ export default function ShippingPage() {
           <p className="text-muted-foreground">
             Checkout currently supports shipping within the United States only. For an
             international order, please email{' '}
-            <a href="mailto:support@modestummah.com" className="text-sage-600 hover:underline">
+            <a href="mailto:support@modestummah.com" className="text-primary hover:underline">
               support@modestummah.com
             </a>{' '}
             with your items and destination for a custom shipping quote. International
@@ -76,7 +76,7 @@ export default function ShippingPage() {
           <h2 className="font-heading text-xl mb-3">Questions?</h2>
           <p className="text-muted-foreground">
             Email{' '}
-            <a href="mailto:support@modestummah.com" className="text-sage-600 hover:underline">
+            <a href="mailto:support@modestummah.com" className="text-primary hover:underline">
               support@modestummah.com
             </a>{' '}
             — we are happy to help.

@@ -113,12 +113,12 @@ export default function FAQPage() {
   return (
     <div>
       {/* Hero */}
-      <section className="bg-navy-900 text-white py-16">
+      <section className="bg-secondary text-foreground py-16">
         <div className="container-custom text-center">
           <h1 className="font-heading text-4xl md:text-5xl mb-4">
             Frequently Asked Questions
           </h1>
-          <p className="text-xl text-white/80 max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
             Find answers to common questions about our products, shipping, returns, and more.
           </p>
         </div>
