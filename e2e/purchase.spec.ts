@@ -108,11 +108,11 @@ test('buy a product with a test card and see the order in admin', async ({ page,
     await page.getByLabel('State').fill('IL');
     await page.getByLabel('Postal Code').fill(TEST_CARD.postalCode);
     await page.getByLabel('Phone').fill('+13125550100');
-    await page.getByRole('button', { name: 'Proceed to Shipping Method' }).click();
+    await page.getByRole('button', { name: 'Choose shipping' }).click();
   });
 
   await test.step('accept the preselected shipping method', async () => {
-    const proceed = page.getByRole('button', { name: 'Continue to Payment' });
+    const proceed = page.getByRole('button', { name: 'Go to payment' });
     await expect(proceed).toBeEnabled({ timeout: 30_000 });
     await proceed.click();
   });
@@ -123,7 +123,7 @@ test('buy a product with a test card and see the order in admin', async ({ page,
     expect(stripeKeys.live, 'page used a live Stripe key').toBe(false);
     expect(stripeKeys.test, 'page did not use a Stripe test key').toBe(true);
 
-    await page.getByRole('button', { name: 'Pay Now' }).click();
+    await page.getByRole('button', { name: 'Pay now' }).click();
     await page.waitForURL(/\/checkout\/success/, { timeout: 60_000 });
     // The success page renders the same whatever happened, so check Stripe's verdict.
     expect(new URL(page.url()).searchParams.get('redirect_status')).toBe('succeeded');

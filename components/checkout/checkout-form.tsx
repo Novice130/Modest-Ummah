@@ -103,7 +103,7 @@ function PaymentForm({ clientSecret, onSuccess }: { clientSecret: string; onSucc
     <form onSubmit={handleSubmit} className="space-y-4">
       <PaymentElement />
       {error && (
-        <p className="text-sm text-red-500">{error}</p>
+        <p className="text-sm text-destructive">{error}</p>
       )}
       <Button
         type="submit"
@@ -114,12 +114,12 @@ function PaymentForm({ clientSecret, onSuccess }: { clientSecret: string; onSucc
         {isProcessing ? (
           <>
             <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            Processing...
+            Processing…
           </>
         ) : (
           <>
             <Lock className="h-4 w-4 mr-2" />
-            Pay Now
+            Pay now
           </>
         )}
       </Button>
@@ -373,7 +373,7 @@ export default function CheckoutForm() {
     return (
       <div className="text-center py-12">
         <ShoppingBag className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-        <h2 className="font-heading text-2xl mb-2">Your cart is empty</h2>
+        <h2 className="font-heading text-3xl mb-2">Your bag is empty</h2>
         <p className="text-muted-foreground mb-4">Add some items to checkout.</p>
         <Button asChild>
           <Link href="/shop">Continue Shopping</Link>
@@ -383,7 +383,7 @@ export default function CheckoutForm() {
   }
 
   return (
-    <div className="grid lg:grid-cols-2 gap-8">
+    <div className="grid lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-12 items-start">
       {/* Left Column - Form */}
       <div className="space-y-6">
         <Link href="/cart" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
@@ -393,15 +393,15 @@ export default function CheckoutForm() {
 
         {/* Progress Steps */}
         <div className="flex items-center gap-2 text-sm">
-          <span className={step === 'info' ? 'text-sage-600 font-medium' : 'text-muted-foreground'}>
+          <span className={step === 'info' ? 'text-primary font-bold' : 'text-muted-foreground'} aria-current={step === 'info' ? 'step' : undefined}>
             1. Shipping Info
           </span>
           <span className="text-muted-foreground">/</span>
-          <span className={step === 'shipping' ? 'text-sage-600 font-medium' : 'text-muted-foreground'}>
+          <span className={step === 'shipping' ? 'text-primary font-bold' : 'text-muted-foreground'} aria-current={step === 'shipping' ? 'step' : undefined}>
             2. Shipping Method
           </span>
           <span className="text-muted-foreground">/</span>
-          <span className={step === 'payment' ? 'text-sage-600 font-medium' : 'text-muted-foreground'}>
+          <span className={step === 'payment' ? 'text-primary font-bold' : 'text-muted-foreground'} aria-current={step === 'payment' ? 'step' : undefined}>
             3. Payment
           </span>
         </div>
@@ -423,7 +423,7 @@ export default function CheckoutForm() {
                     placeholder="your@email.com"
                   />
                   {errors.email && (
-                    <p className="text-sm text-red-500 mt-1">{errors.email.message}</p>
+                    <p className="text-sm text-destructive mt-1">{errors.email.message}</p>
                   )}
                 </div>
               </CardContent>
@@ -440,14 +440,14 @@ export default function CheckoutForm() {
                     <Label htmlFor="firstName">First Name</Label>
                     <Input id="firstName" {...register('firstName')} />
                     {errors.firstName && (
-                      <p className="text-sm text-red-500 mt-1">{errors.firstName.message}</p>
+                      <p className="text-sm text-destructive mt-1">{errors.firstName.message}</p>
                     )}
                   </div>
                   <div>
                     <Label htmlFor="lastName">Last Name</Label>
                     <Input id="lastName" {...register('lastName')} />
                     {errors.lastName && (
-                      <p className="text-sm text-red-500 mt-1">{errors.lastName.message}</p>
+                      <p className="text-sm text-destructive mt-1">{errors.lastName.message}</p>
                     )}
                   </div>
                 </div>
@@ -456,7 +456,7 @@ export default function CheckoutForm() {
                   <Label htmlFor="address1">Address</Label>
                   <Input id="address1" {...register('address1')} placeholder="Street address" />
                   {errors.address1 && (
-                    <p className="text-sm text-red-500 mt-1">{errors.address1.message}</p>
+                    <p className="text-sm text-destructive mt-1">{errors.address1.message}</p>
                   )}
                 </div>
 
@@ -470,14 +470,14 @@ export default function CheckoutForm() {
                     <Label htmlFor="city">City</Label>
                     <Input id="city" {...register('city')} />
                     {errors.city && (
-                      <p className="text-sm text-red-500 mt-1">{errors.city.message}</p>
+                      <p className="text-sm text-destructive mt-1">{errors.city.message}</p>
                     )}
                   </div>
                   <div>
                     <Label htmlFor="state">State</Label>
                     <Input id="state" {...register('state')} placeholder="e.g. NY, CA" />
                     {errors.state && (
-                      <p className="text-sm text-red-500 mt-1">{errors.state.message}</p>
+                      <p className="text-sm text-destructive mt-1">{errors.state.message}</p>
                     )}
                   </div>
                 </div>
@@ -487,7 +487,7 @@ export default function CheckoutForm() {
                     <Label htmlFor="postalCode">Postal Code</Label>
                     <Input id="postalCode" {...register('postalCode')} />
                     {errors.postalCode && (
-                      <p className="text-sm text-red-500 mt-1">{errors.postalCode.message}</p>
+                      <p className="text-sm text-destructive mt-1">{errors.postalCode.message}</p>
                     )}
                   </div>
                   <div>
@@ -513,7 +513,7 @@ export default function CheckoutForm() {
                   <Label htmlFor="phone">Phone</Label>
                   <Input id="phone" type="tel" {...register('phone')} placeholder="+1 (555) 000-0000" />
                   {errors.phone && (
-                    <p className="text-sm text-red-500 mt-1">{errors.phone.message}</p>
+                    <p className="text-sm text-destructive mt-1">{errors.phone.message}</p>
                   )}
                 </div>
 
@@ -553,7 +553,7 @@ export default function CheckoutForm() {
             </Card>
 
             {apiError && (
-              <div className="bg-red-50 text-red-600 p-3 rounded-md text-sm" role="alert">
+              <div className="bg-destructive/10 text-destructive p-3 rounded-md text-sm" role="alert">
                 {apiError}
               </div>
             )}
@@ -564,7 +564,7 @@ export default function CheckoutForm() {
                   Calculating...
                 </>
               ) : (
-                'Proceed to Shipping Method'
+                'Choose shipping'
               )}
             </Button>
           </form>
@@ -585,10 +585,10 @@ export default function CheckoutForm() {
                   return (
                     <label
                       key={rate.service}
-                      className={`flex items-center justify-between p-4 border rounded-lg cursor-pointer transition-colors ${
+                      className={`flex items-center justify-between min-h-16 p-4 border rounded-xl cursor-pointer transition-colors ${
                         selectedShipping?.service === rate.service
-                          ? 'border-sage-500 bg-sage-50 dark:bg-sage-900/20'
-                          : 'border-border hover:border-sage-300'
+                          ? 'border-primary bg-secondary'
+                          : 'border-input hover:bg-secondary'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -597,7 +597,7 @@ export default function CheckoutForm() {
                           name="shipping"
                           checked={selectedShipping?.service === rate.service}
                           onChange={() => setSelectedShipping({ ...rate, rate: displayRate })}
-                          className="text-sage-600"
+                          className="h-5 w-5 accent-primary"
                         />
                         <div>
                           <p className="font-medium">{rate.serviceName}</p>
@@ -611,7 +611,7 @@ export default function CheckoutForm() {
                       <div className="text-right">
                         {isFree ? (
                           <div>
-                            <span className="font-medium text-green-600">FREE</span>
+                            <span className="font-medium text-success">FREE</span>
                             <p className="text-xs text-muted-foreground line-through">
                               {formatPrice(rate.rate)}
                             </p>
@@ -625,8 +625,8 @@ export default function CheckoutForm() {
                 })}
                 
                 {subtotal < 75 && (
-                  <p className="text-sm text-center text-muted-foreground bg-muted p-3 rounded-lg">
-                    Add {formatPrice(75 - subtotal)} more for FREE shipping!
+                  <p className="text-sm text-center text-muted-foreground bg-secondary p-3 rounded-xl">
+                    Add {formatPrice(75 - subtotal)} more for free shipping
                   </p>
                 )}
               </CardContent>
@@ -651,10 +651,10 @@ export default function CheckoutForm() {
                 {isLoading ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Processing...
+                    Processing…
                   </>
                 ) : (
-                  'Continue to Payment'
+                  'Go to payment'
                 )}
               </Button>
             </div>
@@ -666,7 +666,7 @@ export default function CheckoutForm() {
             </CardHeader>
             <CardContent>
               {apiError && (
-                <div className="bg-red-50 text-red-600 p-3 rounded-md mb-4 text-sm">
+                <div className="bg-destructive/10 text-destructive p-3 rounded-md mb-4 text-sm">
                   {apiError}
                 </div>
               )}
@@ -678,7 +678,8 @@ export default function CheckoutForm() {
                     appearance: {
                       theme: 'stripe',
                       variables: {
-                        colorPrimary: '#b5c1a0',
+                        colorPrimary: '#5A2346',
+                        borderRadius: '12px',
                       },
                     },
                   }}
@@ -706,7 +707,7 @@ export default function CheckoutForm() {
       </div>
 
       {/* Right Column - Order Summary */}
-      <div className="lg:sticky lg:top-24 h-fit">
+      <div className="lg:sticky lg:top-28 h-fit order-first lg:order-none">
         <Card>
           <CardHeader>
             <CardTitle>Order Summary</CardTitle>
@@ -716,7 +717,7 @@ export default function CheckoutForm() {
             <div className="space-y-3 max-h-64 overflow-y-auto">
               {items.map((item) => (
                 <div key={`${item.productId}-${item.color}-${item.size}`} className="flex gap-3">
-                  <div className="relative w-16 h-20 bg-muted rounded-md overflow-hidden shrink-0">
+                  <div className="relative w-16 h-20 bg-secondary rounded-lg overflow-hidden shrink-0">
                     {getValidImageSrc(item.image) && (
                       <Image
                         src={getValidImageSrc(item.image)!}
@@ -725,12 +726,12 @@ export default function CheckoutForm() {
                         className="object-cover"
                       />
                     )}
-                    <span className="absolute -top-1 -right-1 bg-navy-900 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs w-5 h-5 rounded-full flex items-center justify-center">
                       {item.quantity}
                     </span>
                   </div>
                   <div className="flex-1">
-                    <p className="font-medium text-sm">{item.name}</p>
+                    <p className="font-heading font-semibold text-base leading-snug">{item.name}</p>
                     {(item.color || item.size) && (
                       <p className="text-xs text-muted-foreground">
                         {item.color}{item.color && item.size && ' / '}{item.size}
@@ -754,7 +755,7 @@ export default function CheckoutForm() {
                   <span className="text-muted-foreground">
                     Discount{couponCode.trim() ? ` (${couponCode.trim().toUpperCase()})` : ''}
                   </span>
-                  <span className="text-green-600">-{formatPrice(serverDiscount)}</span>
+                  <span className="text-success">-{formatPrice(serverDiscount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-sm">
@@ -763,7 +764,7 @@ export default function CheckoutForm() {
                   {step === 'info' ? (
                     <span className="text-muted-foreground">Calculated at next step</span>
                   ) : (serverShipping ?? shipping) === 0 ? (
-                    <span className="text-green-600">Free</span>
+                    <span className="text-success">Free</span>
                   ) : (
                     formatPrice(serverShipping ?? shipping)
                   )}
@@ -786,7 +787,7 @@ export default function CheckoutForm() {
             </div>
 
             {selectedShipping && step !== 'info' && (
-              <div className="bg-muted rounded-lg p-3">
+              <div className="bg-secondary rounded-xl p-3">
                 <div className="flex items-center gap-2 text-sm">
                   <Package className="h-4 w-4 text-sage-600" />
                   <span>
