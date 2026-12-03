@@ -254,8 +254,9 @@ html:has([data-admin-theme]) {
   --highlight: 43 68% 47%;
   --success: 154 46% 34%;
   --success-foreground: 0 0% 100%;
-  --font-heading: var(--font-poppins), sans-serif;
-  --font-body: var(--font-inter), sans-serif;
+  /* Admin shows the system sans it has always rendered in production. */
+  --font-heading: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-body: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 html.dark:has([data-admin-theme]) {

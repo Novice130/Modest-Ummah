@@ -73,7 +73,7 @@ describe('admin keeps its previous look', () => {
   it('restores the old token values on admin pages, portals included', () => {
     expect(admin['--primary']).toBe('0 0% 12%');
     expect(admin['--background']).toBe('38 18% 93%');
-    expect(admin['--font-heading']).toContain('--font-poppins');
+    expect(admin['--font-heading']).toMatch(/^ui-sans-serif, system-ui/); // what prod admin renders
     expect(adminDark['--primary']).toBe('43 68% 47%');
     expect(adminDark['--background']).toBe('0 0% 3%');
   });
