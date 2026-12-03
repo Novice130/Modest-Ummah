@@ -82,10 +82,13 @@ void main() {
     await pause(1.5);
 
     // 2. Product page, add to bag.
-    await tap(find.text('Rose Gold Chevron Cuff'), after: 2.5);
+    await tap(find.text('Rose Gold Chevron Cuff'), after: 0.5);
+    // The product page fetches the product first and shows a spinner.
+    await waitFor(find.text('Add to bag'));
+    await pause(2);
     await tester.drag(vertical().last, const Offset(0, -350));
     await pause(1.5);
-    await tap(find.widgetWithText(FilledButton, 'Add to bag'), after: 2);
+    await tap(find.text('Add to bag'), after: 2);
     GoRouter.of(tester.element(find.byType(Scaffold).last)).pop();
     await pause(1.5);
 
