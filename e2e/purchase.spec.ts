@@ -39,7 +39,7 @@ async function openInStockProduct(page: Page) {
 
   for (const href of hrefs) {
     await page.goto(href);
-    const addToBag = page.getByRole('button', { name: 'Add to Bag' });
+    const addToBag = page.getByRole('button', { name: 'Add to bag', exact: true });
     await expect(addToBag).toBeVisible();
     if (await addToBag.isEnabled()) return;
   }
@@ -94,7 +94,7 @@ test('buy a product with a test card and see the order in admin', async ({ page,
       .getByRole('button');
     if ((await sizes.count()) > 0) await sizes.first().click();
 
-    await page.getByRole('button', { name: 'Add to Bag' }).click();
+    await page.getByRole('button', { name: 'Add to bag', exact: true }).click();
     await page.getByRole('link', { name: 'Checkout', exact: true }).click();
     await expect(page).toHaveURL(/\/checkout$/);
   });

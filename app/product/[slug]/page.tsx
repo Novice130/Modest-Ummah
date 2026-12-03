@@ -94,10 +94,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       
-      <div className="min-h-screen bg-background py-6 md:py-10">
+      <div className="min-h-screen bg-background pt-4 pb-10 md:py-10">
         <div className="container-custom">
           {/* Breadcrumb */}
-          <nav className="text-xs mb-6 overflow-x-auto scrollbar-hide py-1">
+          <nav aria-label="Breadcrumb" className="text-sm mb-4 md:mb-6 overflow-x-auto scrollbar-hide py-1">
             <ol className="flex items-center gap-2 text-muted-foreground whitespace-nowrap">
               <li><a href="/" className="hover:text-foreground">Home</a></li>
               <li>/</li>
@@ -113,20 +113,20 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <li>/</li>
               </Fragment>
             ))}
-            <li className="text-foreground">{product.name}</li>
+            <li className="text-foreground" aria-current="page">{product.name}</li>
           </ol>
         </nav>
 
         {/* Product Layout */}
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
+        <div className="grid md:grid-cols-2 gap-6 md:gap-10 lg:gap-16 md:items-start">
           <ProductGallery images={product.images} name={product.name} />
-          <ProductInfo product={product} variants={variants} />
+          <ProductInfo product={product} variants={variants} sticky />
         </div>
 
         {/* Product Details Tabs would go here */}
 
         {/* Related Products */}
-        <Suspense fallback={<div className="py-16">Loading recommendations...</div>}>
+        <Suspense fallback={null}>
           <ProductRecommendations product={product} />
         </Suspense>
       </div>

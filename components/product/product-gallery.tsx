@@ -10,6 +10,7 @@ import {
   Dialog,
   DialogContent,
   DialogTrigger,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { cn, getImageUrl } from '@/lib/utils';
 
@@ -59,7 +60,7 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
   return (
     <div className="space-y-4">
       {/* Main Image in SurfaceCard */}
-      <SurfaceCard className="relative aspect-[4/5] w-full bg-card group shadow-xs">
+      <SurfaceCard className="relative aspect-[4/5] w-full bg-secondary group shadow-none border-0">
         <div className="overflow-hidden h-full" ref={emblaRef}>
           <div className="flex h-full">
             {displayImages.map((image, index) => (
@@ -91,7 +92,7 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/80 dark:bg-card/80 backdrop-blur-xs hover:bg-white text-foreground shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute left-3 top-1/2 -translate-y-1/2 hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-card/90 hover:bg-card text-foreground shadow-sm md:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
               onClick={scrollPrev}
               aria-label="Previous image"
             >
@@ -100,7 +101,7 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/80 dark:bg-card/80 backdrop-blur-xs hover:bg-white text-foreground shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute right-3 top-1/2 -translate-y-1/2 hidden md:flex items-center justify-center w-11 h-11 rounded-full bg-card/90 hover:bg-card text-foreground shadow-sm md:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
               onClick={scrollNext}
               aria-label="Next image"
             >
@@ -133,13 +134,14 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-3 top-3 w-8 h-8 rounded-full bg-white/80 dark:bg-card/80 backdrop-blur-xs hover:bg-white text-foreground shadow-sm opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute right-2 top-2 w-11 h-11 rounded-full bg-card/90 hover:bg-card text-foreground shadow-sm md:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
               aria-label="Zoom photo"
             >
               <ZoomIn className="h-4 w-4" />
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-4xl p-2 bg-card border border-black/[0.08] dark:border-white/[0.12] rounded-2xl overflow-hidden">
+          <DialogContent className="max-w-4xl p-2 overflow-hidden">
+            <DialogTitle className="sr-only">{name}</DialogTitle>
             <div className="relative aspect-square w-full">
               {isBlobUrl(displayImages[selectedIndex]) ? (
                 <img
@@ -168,11 +170,13 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
               key={index}
               type="button"
               onClick={() => scrollTo(index)}
+              aria-label={`Show image ${index + 1}`}
+              aria-current={selectedIndex === index}
               className={cn(
                 'relative w-18 h-22 rounded-xl overflow-hidden shrink-0 border-2 transition-all',
                 selectedIndex === index
-                  ? 'border-foreground ring-1 ring-foreground/20'
-                  : 'border-transparent hover:border-black/[0.15] dark:hover:border-white/[0.2]'
+                  ? 'border-primary'
+                  : 'border-transparent hover:border-border'
               )}
             >
               {isBlobUrl(image) ? (

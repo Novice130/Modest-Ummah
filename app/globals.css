@@ -401,6 +401,14 @@ html:has([data-admin-theme]) :is(h1, h2, h3, h4, h5, h6) {
   background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
 }
 
+/* Phone pages with a fixed bottom action bar (product "Add to bag", bag
+   "Go to checkout"): keep the footer's last lines above the bar. */
+@media (max-width: 767px) {
+  html:has([data-sticky-bar]) footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Custom Utilities */
 .text-balance {
   text-wrap: balance;
