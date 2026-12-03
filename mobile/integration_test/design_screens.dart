@@ -10,6 +10,8 @@
 //
 // Files land in screenshots/design/ (gitignored scratch, delete after review).
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -54,6 +56,8 @@ void main() {
         (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
 
     app.main();
+    // Android renders to a texture the driver cannot read without this.
+    if (Platform.isAndroid) await binding.convertFlutterSurfaceToImage();
     await waitFor(find.text('MODEST UMMAH'));
     await waitFor(find.byType(GestureDetector));
     await settle(4);
