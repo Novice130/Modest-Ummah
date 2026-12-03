@@ -511,6 +511,12 @@ class _Summary extends StatelessWidget {
         ),
         const SizedBox(height: 14),
 
+        Text(
+          p.name,
+          style: theme.textTheme.headlineMedium?.copyWith(fontSize: 26, height: 1.15),
+        ),
+        const SizedBox(height: 8),
+
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
@@ -545,12 +551,6 @@ class _Summary extends StatelessWidget {
               ),
             ],
           ],
-        ),
-        const SizedBox(height: 10),
-
-        Text(
-          p.name,
-          style: theme.textTheme.titleMedium?.copyWith(fontSize: 17, height: 1.35),
         ),
         const SizedBox(height: 6),
 
@@ -850,6 +850,7 @@ class _PolicyCard extends StatelessWidget {
     ];
 
     return SurfaceCard(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

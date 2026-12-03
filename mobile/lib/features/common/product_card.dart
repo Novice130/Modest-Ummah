@@ -19,7 +19,7 @@ abstract final class ProductGrid {
 
   /// Photograph is 4:5; everything under it is type of a known size.
   static const _imageRatio = 5 / 4;
-  static const _captionHeight = 104.0;
+  static const _captionHeight = 114.0; // serif name (2 lines) + price + category
 
   static double cellWidth(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width - outerPadding * 2;
