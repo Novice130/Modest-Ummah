@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SurfaceCard } from '@/components/ui/surface-card';
 import { useCartStore } from '@/lib/store';
 import { formatPrice, getValidImageSrc } from '@/lib/utils';
 
@@ -25,6 +24,16 @@ export default function CartDrawer() {
     };
   }, [isOpen]);
 
+  // Escape closes the drawer, like the site's other dialogs.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeCart();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, closeCart]);
+
   const subtotal = getSubtotal();
 
   return (
@@ -36,7 +45,7 @@ export default function CartDrawer() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50"
+            className="fixed inset-0 bg-black/50 z-50"
             onClick={closeCart}
           />
 
@@ -46,20 +55,21 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-            className="fixed right-0 top-0 h-full w-full max-w-md bg-background border-l border-black/[0.08] dark:border-white/[0.12] z-50 shadow-2xl flex flex-col"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cart-drawer-title"
+            className="fixed right-0 top-0 h-full w-full max-w-md bg-background border-l z-50 shadow-2xl flex flex-col"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-4 px-5 border-b border-black/[0.06] dark:border-white/[0.08] bg-card/60">
+            <div className="flex items-center justify-between p-4 px-5 border-b">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="h-5 w-5 text-foreground" />
-                <h2 className="font-heading text-base font-semibold text-foreground">
-                  Shopping Bag ({items.reduce((s, i) => s + i.quantity, 0)})
+                <h2 id="cart-drawer-title" className="font-heading text-2xl font-semibold">
+                  Your bag ({items.reduce((s, i) => s + i.quantity, 0)})
                 </h2>
               </div>
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-8 h-8 rounded-full hover:bg-muted"
                 onClick={closeCart}
                 aria-label="Close bag"
               >
@@ -71,37 +81,38 @@ export default function CartDrawer() {
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center py-12">
-                  <div className="w-16 h-16 rounded-full bg-card border border-black/[0.08] dark:border-white/[0.12] flex items-center justify-center mb-4 text-muted-foreground">
+                  <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mb-4 text-primary">
                     <ShoppingBag className="h-8 w-8" />
                   </div>
-                  <h3 className="font-heading text-lg font-semibold mb-1 text-foreground">
+                  <h3 className="font-heading text-2xl font-semibold mb-1">
                     Your bag is empty
                   </h3>
-                  <p className="text-xs text-muted-foreground mb-6 max-w-xs">
-                    Browse our jewellery and modest wear to add pieces to your bag.
+                  <p className="text-sm text-muted-foreground mb-6 max-w-xs">
+                    Abayas and statement jewellery are waiting.
                   </p>
                   <Button
                     onClick={closeCart}
                     asChild
-                    className="rounded-full px-6 font-semibold bg-foreground text-background hover:bg-foreground/90"
+                    size="lg"
                   >
-                    <Link href="/shop">Start Shopping</Link>
+                    <Link href="/shop">Start shopping</Link>
                   </Button>
                 </div>
               ) : (
                 items.map((item, index) => (
-                  <SurfaceCard
+                  <div
                     key={`${item.productId}-${item.color}-${item.size}`}
-                    className="p-3 bg-card border border-black/[0.08] dark:border-white/[0.12]"
+                    className="py-3 border-b last:border-b-0"
                   >
                     <div className="flex gap-3.5">
                       {/* Thumbnail in 4:5 frame */}
-                      <div className="relative w-18 aspect-[4/5] bg-muted/30 rounded-lg overflow-hidden shrink-0 border border-black/[0.06] dark:border-white/[0.08]">
+                      <div className="relative w-20 aspect-[4/5] bg-secondary rounded-lg overflow-hidden shrink-0">
                         {getValidImageSrc(item.image) ? (
                           <Image
                             src={getValidImageSrc(item.image)!}
-                            alt={item.name}
+                            alt=""
                             fill
+                            sizes="80px"
                             className="object-cover"
                           />
                         ) : (
@@ -115,20 +126,20 @@ export default function CartDrawer() {
                       <div className="flex-1 min-w-0 flex flex-col justify-between">
                         <div>
                           <div className="flex justify-between items-start gap-1">
-                            <h4 className="font-medium text-xs sm:text-sm text-foreground truncate">
+                            <h3 className="font-heading text-base font-semibold leading-snug line-clamp-2">
                               {item.name}
-                            </h4>
+                            </h3>
                             <button
                               type="button"
                               onClick={() => removeItem(item.productId, item.color, item.size)}
-                              className="text-muted-foreground hover:text-red-500 transition-colors p-0.5"
-                              aria-label="Remove item"
+                              className="-mr-2 -mt-2 h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-destructive"
+                              aria-label={`Remove ${item.name}`}
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
                           {(item.color || item.size) && (
-                            <p className="text-[11px] text-muted-foreground mt-0.5">
+                            <p className="text-xs text-muted-foreground mt-0.5">
                               {item.color && <span>{item.color}</span>}
                               {item.color && item.size && <span> • </span>}
                               {item.size && <span>{item.size}</span>}
@@ -136,9 +147,9 @@ export default function CartDrawer() {
                           )}
                         </div>
 
-                        <div className="flex items-center justify-between mt-2 pt-1 border-t border-black/[0.04] dark:border-white/[0.06]">
+                        <div className="flex items-center justify-between mt-2">
                           {/* Quantity Stepper */}
-                          <div className="flex items-center border border-black/[0.1] dark:border-white/[0.15] rounded-full bg-card px-1 py-0.5">
+                          <div className="flex items-center border border-input rounded-full">
                             <button
                               type="button"
                               onClick={() =>
@@ -149,10 +160,10 @@ export default function CartDrawer() {
                                   item.size
                                 )
                               }
-                              className="p-1 hover:bg-muted rounded-full transition-colors"
+                              className="h-11 w-11 flex items-center justify-center hover:bg-secondary rounded-full"
                               aria-label="Decrease quantity"
                             >
-                              <Minus className="h-3 w-3" />
+                              <Minus className="h-4 w-4" />
                             </button>
                             <span className="w-6 text-center text-xs font-bold">
                               {item.quantity}
@@ -167,55 +178,43 @@ export default function CartDrawer() {
                                   item.size
                                 )
                               }
-                              className="p-1 hover:bg-muted rounded-full transition-colors"
+                              className="h-11 w-11 flex items-center justify-center hover:bg-secondary rounded-full"
                               aria-label="Increase quantity"
                             >
-                              <Plus className="h-3 w-3" />
+                              <Plus className="h-4 w-4" />
                             </button>
                           </div>
 
-                          <span className="font-bold text-xs sm:text-sm text-foreground">
+                          <span className="font-bold text-sm">
                             {formatPrice(item.price * item.quantity)}
                           </span>
                         </div>
                       </div>
                     </div>
-                  </SurfaceCard>
+                  </div>
                 ))
               )}
             </div>
 
             {/* Footer */}
             {items.length > 0 && (
-              <div className="p-4 px-5 border-t border-black/[0.06] dark:border-white/[0.08] bg-card/80 backdrop-blur-xs space-y-3">
+              <div className="p-4 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t bg-background space-y-3">
                 <div className="flex justify-between items-baseline text-sm">
-                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
-                    Subtotal
-                  </span>
-                  <span className="font-bold text-base text-foreground">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-bold text-lg">
                     {formatPrice(subtotal)}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <Button
-                    variant="outline"
-                    onClick={closeCart}
-                    asChild
-                    className="rounded-full h-11 text-xs font-semibold border-black/[0.15] dark:border-white/[0.2]"
-                  >
-                    <Link href="/cart">View Bag</Link>
-                  </Button>
-                  <Button
-                    onClick={closeCart}
-                    asChild
-                    className="rounded-full h-11 text-xs font-semibold bg-foreground text-background hover:bg-foreground/90 shadow-sm"
-                  >
-                    <Link href="/checkout">
-                      Checkout <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                    </Link>
-                  </Button>
-                </div>
+                <p className="text-xs text-muted-foreground">Shipping and tax are calculated at checkout.</p>
+                <Button onClick={closeCart} asChild size="lg" className="w-full">
+                  <Link href="/checkout">
+                    Go to checkout <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
+                <Button variant="outline" onClick={closeCart} asChild size="lg" className="w-full">
+                  <Link href="/cart">View bag</Link>
+                </Button>
               </div>
             )}
           </motion.div>
