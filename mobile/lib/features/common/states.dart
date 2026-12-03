@@ -40,7 +40,7 @@ class MessageState extends StatelessWidget {
               const SizedBox(height: 24),
               SizedBox(
                 width: 200,
-                child: OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
+                child: FilledButton(onPressed: onAction, child: Text(actionLabel!)),
               ),
             ],
           ],

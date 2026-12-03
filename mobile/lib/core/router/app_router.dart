@@ -133,24 +133,24 @@ class _TabShell extends ConsumerWidget {
                   icon: _tabs[i].$1 == '/bag' && bagCount > 0
                       ? Badge(
                           label: Text('$bagCount'),
-                          backgroundColor: theme.colorScheme.onSurface,
-                          textColor: theme.scaffoldBackgroundColor,
+                          backgroundColor: theme.colorScheme.primary,
+                          textColor: theme.colorScheme.onPrimary,
                           child: Icon(_tabs[i].$2, size: 22),
                         )
                       : Icon(_tabs[i].$2, size: 22),
                   activeIcon: _tabs[i].$1 == '/bag' && bagCount > 0
                       ? Badge(
                           label: Text('$bagCount'),
-                          backgroundColor: theme.colorScheme.onSurface,
-                          textColor: theme.scaffoldBackgroundColor,
+                          backgroundColor: theme.colorScheme.primary,
+                          textColor: theme.colorScheme.onPrimary,
                           child: Icon(_tabs[i].$3, size: 22),
                         )
                       : Icon(_tabs[i].$3, size: 22),
                   label: _tabs[i].$4.toUpperCase(),
                 ),
             ],
-            selectedLabelStyle: AppText.overline.copyWith(fontSize: 9),
-            unselectedLabelStyle: AppText.overline.copyWith(fontSize: 9),
+            selectedLabelStyle: AppText.overline.copyWith(fontSize: 10, letterSpacing: 1),
+            unselectedLabelStyle: AppText.overline.copyWith(fontSize: 10, letterSpacing: 1),
           ),
         ],
       ),

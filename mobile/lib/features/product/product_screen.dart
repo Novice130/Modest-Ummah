@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../checkout/checkout_gate.dart';
 import '../../core/providers/providers.dart';
+import '../../core/store_policy.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/palette.dart';
 import '../../data/models/models.dart';
@@ -646,8 +647,8 @@ class _MetaStrip extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.color;
 
     final cells = <(String, String)>[
-      ('Shipping', 'Free over \$50'),
-      ('Returns', '30 days'),
+      ('Shipping', kFreeShippingShort),
+      ('Returns', '$kReturnWindowDays days'),
       ('Availability', product.inStock ? 'In stock' : 'Sold out'),
     ];
 
@@ -835,13 +836,14 @@ class _PolicyCard extends StatelessWidget {
     const rows = <(IconData, String, String)>[
       (
         Icons.local_shipping_outlined,
-        'Dispatch',
-        'Within two business days, tracked.',
+        'Shipping',
+        'US standard, 5–10 business days, tracked. '
+            'Free on orders of \$$kFreeShippingThreshold or more.',
       ),
       (
         Icons.assignment_return_outlined,
         'Returns',
-        'Accepted within 30 days in original condition.',
+        'Accepted within $kReturnWindowDays days in original condition.',
       ),
       (
         Icons.verified_outlined,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/providers.dart';
+import '../../core/store_policy.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/palette.dart';
 import '../../data/models/models.dart';
@@ -36,30 +37,36 @@ class ShopScreen extends ConsumerWidget {
               title: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ClipOval(
+                  // Square monogram on its cream tile, never circle-cropped.
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
                     child: Image.asset(
-                      'assets/images/logo.png',
-                      width: 26,
-                      height: 26,
+                      'assets/images/logo_square.png',
+                      width: 40,
+                      height: 40,
                       fit: BoxFit.cover,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   const Text('MODEST UMMAH'),
                 ],
               ),
-              titleTextStyle: AppText.overline.copyWith(
-                fontSize: 13,
+              toolbarHeight: 64,
+              titleTextStyle: AppText.heading.copyWith(
+                fontSize: 19,
+                letterSpacing: 2.2,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
               actions: [
                 IconButton(
                   onPressed: () => _openFilters(context, ref),
-                  icon: const Icon(Icons.tune, size: 20),
+                  icon: const Icon(Icons.tune, size: 22),
                   tooltip: 'Filter and sort',
                 ),
               ],
             ),
+
+            const SliverToBoxAdapter(child: _PromiseStrip()),
 
             // Category rail — horizontal, because a fashion shop's sections
             // are a browsing surface, not a settings list.
@@ -117,6 +124,37 @@ class ShopScreen extends ConsumerWidget {
   }
 }
 
+/// The shipping and returns promise, shown before anyone has to ask.
+class _PromiseStrip extends StatelessWidget {
+  const _PromiseStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(
+          ProductGrid.outerPadding, 4, ProductGrid.outerPadding, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: saleTint(context),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.local_shipping_outlined, size: 18, color: theme.colorScheme.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              kShippingPromise,
+              style: AppText.bodySmall.copyWith(color: theme.colorScheme.onSurface),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CategoryRail extends ConsumerWidget {
   const _CategoryRail({required this.tree, required this.active});
 
@@ -135,7 +173,7 @@ class _CategoryRail extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return SizedBox(
-      height: 48,
+      height: 56,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: ProductGrid.outerPadding),
@@ -159,24 +197,27 @@ class _CategoryRail extends ConsumerWidget {
             child: Center(
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                constraints: const BoxConstraints(minHeight: 44),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
                   color: selected
-                      ? theme.colorScheme.onSurface
+                      ? theme.colorScheme.primary
                       : theme.colorScheme.surface,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
                     color: selected
-                        ? theme.colorScheme.onSurface
+                        ? theme.colorScheme.primary
                         : (isDark ? Brand.hairlineDark : Brand.hairline),
                   ),
                 ),
                 child: Text(
                   isAll ? 'All' : category!.name,
                   style: AppText.bodySmall.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
+                    fontVariations: const [FontVariation('wght', 500)],
                     color: selected
-                        ? theme.colorScheme.surface
+                        ? theme.colorScheme.onPrimary
                         : theme.colorScheme.onSurface,
                   ),
                 ),

@@ -86,17 +86,17 @@ class ProductCard extends ConsumerWidget {
                   top: 8,
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: saleColor(context),
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       '$percent% off',
-                      style: AppText.bodySmall.copyWith(
+                      style: AppText.overline.copyWith(
                         fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        letterSpacing: 0.4,
+                        color: theme.colorScheme.onPrimary,
                       ),
                     ),
                   ),
@@ -121,7 +121,7 @@ class ProductCard extends ConsumerWidget {
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surface.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       'Sold out',
@@ -141,6 +141,13 @@ class ProductCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  product.name,
+                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 16, height: 1.2),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
@@ -151,8 +158,7 @@ class ProductCard extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.price.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
                           color: product.onSale
                               ? saleColor(context)
                               : theme.colorScheme.onSurface,
@@ -176,13 +182,7 @@ class ProductCard extends ConsumerWidget {
                     ],
                   ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  product.name,
-                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 14, height: 1.3),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                const SizedBox(height: 2),
                 if (product.category != null) ...[
                   const SizedBox(height: 4),
                   Text(
