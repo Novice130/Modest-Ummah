@@ -936,7 +936,7 @@ class _RelatedRow extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         SizedBox(
-          height: ProductGrid.cellHeight(180),
+          height: ProductGrid.cellHeight(180, MediaQuery.textScalerOf(context)),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),

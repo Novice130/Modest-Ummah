@@ -19,14 +19,18 @@ abstract final class ProductGrid {
 
   /// Photograph is 4:5; everything under it is type of a known size.
   static const _imageRatio = 5 / 4;
-  static const _captionHeight = 114.0; // serif name (2 lines) + price + category
+  /// Caption = fixed padding and gaps + type, and the type grows with the
+  /// phone's text size setting (name on 2 lines, price, category).
+  static const _captionChrome = 30.0;
+  static const _captionText = 84.0;
 
   static double cellWidth(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width - outerPadding * 2;
     return (width - gutter * (columns - 1)) / columns;
   }
 
-  static double cellHeight(double width) => width * _imageRatio + _captionHeight;
+  static double cellHeight(double width, [TextScaler scaler = TextScaler.noScaling]) =>
+      width * _imageRatio + _captionChrome + scaler.scale(_captionText);
 
   /// Fixed extent rather than an aspect ratio: the caption is type, so it does
   /// not scale with the cell, and a ratio makes it clip on narrow phones.
@@ -35,7 +39,7 @@ abstract final class ProductGrid {
         crossAxisCount: columns,
         crossAxisSpacing: gutter,
         mainAxisSpacing: gutter,
-        mainAxisExtent: cellHeight(cellWidth(context)),
+        mainAxisExtent: cellHeight(cellWidth(context), MediaQuery.textScalerOf(context)),
       );
 
   static const padding = EdgeInsets.symmetric(horizontal: outerPadding);
