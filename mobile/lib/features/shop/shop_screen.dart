@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,6 +12,7 @@ import '../../data/models/models.dart';
 import '../common/product_card.dart';
 import '../common/states.dart';
 import '../common/surface_card.dart';
+import 'shop_hero.dart';
 
 class ShopScreen extends ConsumerWidget {
   const ShopScreen({super.key});
@@ -66,6 +68,20 @@ class ShopScreen extends ConsumerWidget {
               ],
             ),
 
+            // The hero greets the unfiltered shop only; once the shopper picks
+            // a category the grid is what matters and moves up.
+            if (query.categorySlug == null && query.tagSlug == null)
+              SliverToBoxAdapter(
+                child: ShopHero(
+                  onShopAbayas: () {
+                    HapticFeedback.selectionClick();
+                    ref
+                        .read(shopQueryProvider.notifier)
+                        .update((q) => q.copyWith(categorySlug: 'abayas'));
+                  },
+                ),
+              ),
+
             const SliverToBoxAdapter(child: _PromiseStrip()),
 
             // Category rail — horizontal, because a fashion shop's sections
@@ -74,8 +90,10 @@ class ShopScreen extends ConsumerWidget {
               data: (tree) => SliverToBoxAdapter(
                 child: _CategoryRail(tree: tree, active: query.categorySlug),
               ),
-              loading: () => const SliverToBoxAdapter(child: SizedBox(height: 52)),
-              error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
+              loading: () =>
+                  const SliverToBoxAdapter(child: SizedBox(height: 52)),
+              error: (_, __) =>
+                  const SliverToBoxAdapter(child: SizedBox.shrink()),
             ),
 
             const SliverToBoxAdapter(child: SizedBox(height: 8)),
@@ -119,7 +137,8 @@ class ShopScreen extends ConsumerWidget {
     HapticFeedback.selectionClick();
     showCupertinoSheet<void>(
       context: context,
-      scrollableBuilder: (_, controller) => _FilterSheet(controller: controller),
+      scrollableBuilder: (_, controller) =>
+          _FilterSheet(controller: controller),
     );
   }
 }
@@ -133,7 +152,11 @@ class _PromiseStrip extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(
-          ProductGrid.outerPadding, 4, ProductGrid.outerPadding, 4),
+        ProductGrid.outerPadding,
+        4,
+        ProductGrid.outerPadding,
+        4,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: saleTint(context),
@@ -141,12 +164,18 @@ class _PromiseStrip extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.local_shipping_outlined, size: 18, color: theme.colorScheme.primary),
+          Icon(
+            Icons.local_shipping_outlined,
+            size: 18,
+            color: theme.colorScheme.primary,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               kShippingPromise,
-              style: AppText.bodySmall.copyWith(color: theme.colorScheme.onSurface),
+              style: AppText.bodySmall.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
             ),
           ),
         ],
@@ -176,7 +205,12 @@ class _CategoryRail extends ConsumerWidget {
       height: 56,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: ProductGrid.outerPadding),
+        // A dozen chips at most: build them all, so a chip chosen from
+        // elsewhere (the hero's "Shop abayas") exists and can scroll into view.
+        scrollCacheExtent: const ScrollCacheExtent.pixels(4000),
+        padding: const EdgeInsets.symmetric(
+          horizontal: ProductGrid.outerPadding,
+        ),
         itemCount: entries.length + 1,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
@@ -188,37 +222,42 @@ class _CategoryRail extends ConsumerWidget {
           return GestureDetector(
             onTap: () {
               HapticFeedback.selectionClick();
-              ref.read(shopQueryProvider.notifier).update(
+              ref
+                  .read(shopQueryProvider.notifier)
+                  .update(
                     (q) => isAll
                         ? q.copyWith(clearCategory: true)
                         : q.copyWith(categorySlug: slug),
                   );
             },
-            child: Center(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                constraints: const BoxConstraints(minHeight: 44),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.surface,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
+            child: _RevealWhenSelected(
+              selected: selected,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  constraints: const BoxConstraints(minHeight: 44),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
                     color: selected
                         ? theme.colorScheme.primary
-                        : (isDark ? Brand.hairlineDark : Brand.hairline),
+                        : theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: selected
+                          ? theme.colorScheme.primary
+                          : (isDark ? Brand.hairlineDark : Brand.hairline),
+                    ),
                   ),
-                ),
-                child: Text(
-                  isAll ? 'All' : category!.name,
-                  style: AppText.bodySmall.copyWith(
-                    fontWeight: FontWeight.w500,
-                    fontVariations: const [FontVariation('wght', 500)],
-                    color: selected
-                        ? theme.colorScheme.onPrimary
-                        : theme.colorScheme.onSurface,
+                  child: Text(
+                    isAll ? 'All' : category!.name,
+                    style: AppText.bodySmall.copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontVariations: const [FontVariation('wght', 500)],
+                      color: selected
+                          ? theme.colorScheme.onPrimary
+                          : theme.colorScheme.onSurface,
+                    ),
                   ),
                 ),
               ),
@@ -228,6 +267,52 @@ class _CategoryRail extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Scrolls its chip into view when it becomes the selected one, so the active
+/// filter is never hidden off the edge of the rail.
+class _RevealWhenSelected extends StatefulWidget {
+  const _RevealWhenSelected({required this.selected, required this.child});
+
+  final bool selected;
+  final Widget child;
+
+  @override
+  State<_RevealWhenSelected> createState() => _RevealWhenSelectedState();
+}
+
+class _RevealWhenSelectedState extends State<_RevealWhenSelected> {
+  @override
+  void initState() {
+    super.initState();
+    // The rail is rebuilt from scratch when the hero above it goes away.
+    if (widget.selected) _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_RevealWhenSelected old) {
+    super.didUpdateWidget(old);
+    if (widget.selected && !old.selected) _reveal();
+  }
+
+  /// Scrolls only the rail, never the page around it.
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final object = context.findRenderObject();
+      final position = Scrollable.maybeOf(context)?.position;
+      if (object == null || position == null) return;
+      position.ensureVisible(
+        object,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _ProductGrid extends StatelessWidget {
