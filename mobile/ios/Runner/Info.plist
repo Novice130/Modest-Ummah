@@ -24,7 +24,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.488492087162-6do55jqj0ldo5efjvsibea9ehfl324nk</string>
+				<string>com.googleusercontent.apps.442157513992-vvnrtjs455mtio2hj67a5po2ah22b9r9</string>
 			</array>
 		</dict>
 	</array>
@@ -33,9 +33,9 @@
 	     iOS and web OAuth clients from GoogleService-Info.plist and the server's
 	     allow-list in app/api/auth/google/route.ts. -->
 	<key>GIDClientID</key>
-	<string>488492087162-6do55jqj0ldo5efjvsibea9ehfl324nk.apps.googleusercontent.com</string>
+	<string>442157513992-vvnrtjs455mtio2hj67a5po2ah22b9r9.apps.googleusercontent.com</string>
 	<key>GIDServerClientID</key>
-	<string>488492087162-3gtbu198aonl52qckg9cdnk7s52l6c0a.apps.googleusercontent.com</string>
+	<string>442157513992-ln45hj8rrkmbgukva2ok7r4ah1t96q5g.apps.googleusercontent.com</string>
 	<!-- HTTPS only in release, so the standard export exemption applies. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>

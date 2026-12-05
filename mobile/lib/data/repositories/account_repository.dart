@@ -42,7 +42,7 @@ class AppleSignIn {
 
 Future<String?> _nativeGoogleIdToken() async {
   final googleSignIn = GoogleSignIn(
-    serverClientId: '488492087162-3gtbu198aonl52qckg9cdnk7s52l6c0a.apps.googleusercontent.com',
+    serverClientId: '442157513992-ln45hj8rrkmbgukva2ok7r4ah1t96q5g.apps.googleusercontent.com',
   );
   final account = await googleSignIn.signIn();
   if (account == null) return null;

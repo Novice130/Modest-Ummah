@@ -24,7 +24,7 @@ import { POST as register } from '@/app/api/auth/register/route';
 import { POST as google } from '@/app/api/auth/google/route';
 import { POST as apple } from '@/app/api/auth/apple/route';
 
-const WEB_CLIENT = '488492087162-3gtbu198aonl52qckg9cdnk7s52l6c0a.apps.googleusercontent.com';
+const WEB_CLIENT = '442157513992-ln45hj8rrkmbgukva2ok7r4ah1t96q5g.apps.googleusercontent.com';
 
 function post(body: unknown) {
   return new Request('http://test.local/api', {

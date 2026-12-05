@@ -22,7 +22,7 @@ export default function SocialAuth() {
 
   const googleClientId =
     process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-    '488492087162-3gtbu198aonl52qckg9cdnk7s52l6c0a.apps.googleusercontent.com';
+    '442157513992-ln45hj8rrkmbgukva2ok7r4ah1t96q5g.apps.googleusercontent.com';
 
   const handleGoogleSuccess = async (response: any) => {
     setLoadingProvider('google');

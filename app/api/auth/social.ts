@@ -35,9 +35,10 @@ const VALID_GOOGLE_CLIENT_IDS = [
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
   process.env.GOOGLE_ANDROID_CLIENT_ID,
   process.env.GOOGLE_IOS_CLIENT_ID,
-  '488492087162-3gtbu198aonl52qckg9cdnk7s52l6c0a.apps.googleusercontent.com', // Web
-  '488492087162-obnf3re3g69op8abgk61j2dbsh2p7d76.apps.googleusercontent.com', // Android
-  '488492087162-6do55jqj0ldo5efjvsibea9ehfl324nk.apps.googleusercontent.com', // iOS
+  // Google Cloud project "modest-ummah". Android apps sign in with the web
+  // client as serverClientId, so their tokens carry the web client as audience.
+  '442157513992-ln45hj8rrkmbgukva2ok7r4ah1t96q5g.apps.googleusercontent.com', // Web
+  '442157513992-vvnrtjs455mtio2hj67a5po2ah22b9r9.apps.googleusercontent.com', // iOS
 ].filter(Boolean) as string[];
 
 export async function verifyGoogleIdToken(idToken: string): Promise<SocialIdentity> {
