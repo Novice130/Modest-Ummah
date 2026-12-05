@@ -297,3 +297,17 @@ devices.
   saved, not sent. Owner: Production release 3 -> replace the 1.0.0 (3) bundle
   with 1.0.0 (4) (72 MB, too large for browser automation), then send for
   review from Publishing overview.
+- 2026-12-06: Google sign-in moved to a new Google Cloud project
+  `modest-ummah` (consent screen In production). Web client
+  `442157513992-ln45hj8rrkmbgukva2ok7r4ah1t96q5g` is the app's
+  `serverClientId`. The Android OAuth clients could NOT be created there yet:
+  package + SHA-1 are still registered in the old project `modestummah`
+  (488492087162, Chrome slot authuser=4: "ModestApp Android (Play app
+  signing)", "ModestApp Android (Play upload key)", "ModestApp" Android).
+  After those are deleted, create in `modest-ummah`: Android client with the
+  Play app-signing SHA-1 `D1:56:...:BE:6D` and one with the upload SHA-1
+  `57:41:...:42:C9`. No rebuild needed. Until then Google sign-in fails on
+  Android (email and Apple sign-in work).
+  Bundle **1.0.1 (8)** (pk_live `...UflKPh3b`, new Google client, upload key):
+  `/Volumes/Mac_main/Downloads_Ext/modestummah-android-1.0.1-8.aab`. Owner
+  uploads it in Production release 3 instead of 5/7, then sends for review.
