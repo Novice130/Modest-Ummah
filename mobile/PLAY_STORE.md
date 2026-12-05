@@ -311,3 +311,11 @@ devices.
   Bundle **1.0.1 (8)** (pk_live `...UflKPh3b`, new Google client, upload key):
   `/Volumes/Mac_main/Downloads_Ext/modestummah-android-1.0.1-8.aab`. Owner
   uploads it in Production release 3 instead of 5/7, then sends for review.
+- 2026-12-06 (later): owner said yes; the 3 old Android clients in project
+  `modestummah` were deleted (restorable until ~2027-01-05). Created in
+  `modest-ummah`: "Modest Ummah Android (Play app signing)"
+  `442157513992-hplertu1gbfc10gk7cff39l4pfr0em4b` (SHA-1 D1:56...BE:6D) and
+  "Modest Ummah Android (upload key)"
+  `442157513992-cde5tkpdblo4agr43tlunr5013rospru` (SHA-1 57:41...42:C9).
+  Google says changes can take 5 min to a few hours. Android Google sign-in
+  should then work with bundle 1.0.1 (8); not yet tested on a device.
