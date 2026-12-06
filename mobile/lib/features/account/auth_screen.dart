@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../core/providers/providers.dart';
+import 'google_logo.dart';
 
 /// Sign in and register share a screen — two near-identical forms behind a
 /// toggle beats two routes the customer has to navigate between.
@@ -199,14 +200,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        'G',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF4285F4),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
+                      const GoogleLogo(size: 20),
+                      const SizedBox(width: 12),
                       const Text('Continue with Google'),
                     ],
                   ),
