@@ -1,53 +1,62 @@
-'use client';
+import { Truck, ShieldCheck, RefreshCw, Mail } from 'lucide-react';
+import { FREE_SHIPPING_THRESHOLD, RETURN_WINDOW_DAYS } from '@/lib/store-policy';
 
-import { motion } from 'framer-motion';
-import { Truck, Shield, RefreshCw, Headphones } from 'lucide-react';
-
-const features = [
+/** Our promise: facts the store can back, not reviews. */
+const PROMISES = [
   {
     icon: Truck,
-    title: 'Free Shipping',
-    description: 'Free shipping on orders over $75. Fast delivery worldwide.',
-  },
-  {
-    icon: Shield,
-    title: 'Secure Payments',
-    description: 'Your payment information is processed securely.',
+    title: 'Free US shipping',
+    description: `On orders of $${FREE_SHIPPING_THRESHOLD} or more after discounts.`,
   },
   {
     icon: RefreshCw,
-    title: 'Easy Returns',
-    description: '30-day return policy. No questions asked.',
+    title: `${RETURN_WINDOW_DAYS}-day returns`,
+    description: 'Unworn items, easy returns. See our returns page.',
   },
   {
-    icon: Headphones,
-    title: '24/7 Support',
-    description: "We're here to help you anytime you need us.",
+    icon: ShieldCheck,
+    title: 'Secure checkout',
+    description: 'Card payments are processed by Stripe.',
+  },
+  {
+    icon: Mail,
+    title: 'Real people',
+    description: (
+      <>
+        Questions?{' '}
+        {/* <wbr>: on narrow phones the address breaks after the @, not off-screen. */}
+        <a
+          href="mailto:support@modestummah.com"
+          className="font-medium text-foreground underline underline-offset-4 decoration-1 hover:text-primary"
+        >
+          support@<wbr />modestummah.com
+        </a>
+      </>
+    ),
   },
 ];
 
 export default function Features() {
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-12 md:py-16 border-y">
       <div className="container-custom">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-          {features.map((feature, index) => (
-            <motion.div
-              key={feature.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
-              className="text-center group"
+        <h2 className="sr-only">Our promise</h2>
+        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+          {PROMISES.map((p) => (
+            <li
+              key={p.title}
+              className="flex min-w-0 flex-col items-center text-center sm:flex-row sm:items-start sm:text-left gap-3"
             >
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-sage-100 dark:bg-sage-900/30 mb-4 group-hover:bg-sage-200 dark:group-hover:bg-sage-900/50 transition-colors">
-                <feature.icon className="w-6 h-6 text-sage-600 dark:text-sage-400" />
+              <span className="inline-flex items-center justify-center h-12 w-12 shrink-0 rounded-full bg-secondary">
+                <p.icon aria-hidden className="h-5 w-5 text-primary" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="font-body text-[15px] font-bold">{p.title}</h3>
+                <p className="text-sm text-muted-foreground mt-0.5">{p.description}</p>
               </div>
-              <h3 className="font-heading font-semibold mb-2">{feature.title}</h3>
-              <p className="text-sm text-muted-foreground">{feature.description}</p>
-            </motion.div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

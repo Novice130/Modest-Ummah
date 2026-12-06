@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import type { CategoryNode } from '@/types';
+import { SectionHeading } from '@/components/home/section-heading';
 
 interface Collection {
   name: string;
@@ -33,21 +33,6 @@ function toCollections(categories: CategoryNode[]): Collection[] {
 }
 
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0 },
-};
-
 export default function FeaturedCollections({
   categories = [],
 }: {
@@ -58,66 +43,34 @@ export default function FeaturedCollections({
   if (collections.length === 0) return null;
 
   return (
-    <section className="py-12 md:py-24">
+    <section className="py-12 md:py-20">
       <div className="container-custom">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
-        >
-          <h2 className="font-heading text-3xl md:text-4xl mb-4">Shop by Category</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Explore our curated collections designed for every occasion. From daily wear to
-            special moments, find pieces that reflect your values and style.
-          </p>
-        </motion.div>
-
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6"
-        >
+        <SectionHeading title="Shop by category" />
+        <ul className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
           {collections.map((collection) => (
-            <motion.div
-              key={collection.name}
-              variants={itemVariants}
-              className="group"
-            >
-              <Link href={collection.href} className="block">
-                <div className="relative aspect-[4/3] sm:aspect-[3/4] rounded-xl overflow-hidden">
+            <li key={collection.href}>
+              <Link href={collection.href} className="group block rounded-2xl">
+                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-secondary">
                   {collection.image && !failedImages[collection.name] ? (
                     <Image
                       src={collection.image}
-                      alt={collection.name}
+                      alt=""
                       fill
                       onError={() => setFailedImages((prev) => ({ ...prev, [collection.name]: true }))}
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+                      sizes="(max-width: 768px) 50vw, 33vw"
                     />
-                  ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-sage-600 to-sage-900" />
-                  )}
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"
-                  />
-                  <div className="absolute inset-0 flex flex-col justify-end p-4 md:p-6 text-white">
-                    <h3 className="font-heading text-xl md:text-3xl mb-1 md:mb-2 drop-shadow-lg">
-                      {collection.name}
-                    </h3>
-                    <p className="text-white text-sm md:text-base mb-3 md:mb-4 drop-shadow-md">{collection.description}</p>
-                    <span className="inline-flex items-center text-xs md:text-sm font-semibold group-hover:gap-3 transition-all bg-navy-900 hover:bg-navy-800 text-white px-3 md:px-4 py-1.5 md:py-2 rounded-md w-fit shadow-lg">
-                      Shop Now <ArrowRight className="ml-2 h-4 w-4" />
-                    </span>
-                  </div>
+                  ) : null}
                 </div>
+                <h3 className="font-heading text-xl md:text-2xl mt-3 group-hover:text-primary">{collection.name}</h3>
+                <p className="text-sm text-muted-foreground line-clamp-2">{collection.description}</p>
+                <span className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-primary">
+                  Shop {collection.name.toLowerCase()} <ArrowRight aria-hidden className="h-4 w-4" />
+                </span>
               </Link>
-            </motion.div>
+            </li>
           ))}
-        </motion.div>
+        </ul>
       </div>
     </section>
   );

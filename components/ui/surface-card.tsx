@@ -25,9 +25,9 @@ export function SurfaceCard({
   return (
     <div
       className={cn(
-        'bg-card text-card-foreground rounded-2xl border border-black/[0.08] dark:border-white/[0.12] shadow-xs',
+        'bg-card text-card-foreground rounded-2xl border border-border shadow-xs',
         clip && 'overflow-hidden',
-        hoverEffect && 'transition-all duration-300 hover:shadow-md hover:border-black/[0.14] dark:hover:border-white/[0.2]',
+        hoverEffect && 'transition-shadow duration-300 hover:shadow-md',
         className
       )}
       {...props}

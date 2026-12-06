@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -7,8 +9,18 @@ import 'package:modest_ummah/features/checkout/checkout_screen.dart';
 import 'package:modest_ummah/features/product/product_screen.dart';
 import 'package:modest_ummah/main.dart' as app;
 
+import '../test/support/live_test_guard.dart';
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  // This flow talks to a real server and adds items to a real cart.
+  final refusal = liveTestRefusal();
+  if (refusal != null) {
+    testWidgets('App Store Screenshot and Preview Flow', (_) async {}, skip: true);
+    debugPrint(refusal);
+    return;
+  }
 
   testWidgets('App Store Screenshot and Preview Flow', (tester) async {
     // 1. Launch App
@@ -39,7 +51,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
     // Add to cart
-    final addToCartBtn = find.widgetWithText(FilledButton, 'Add to cart');
+    final addToCartBtn = find.widgetWithText(FilledButton, 'Add to bag');
     if (addToCartBtn.evaluate().isNotEmpty) {
       await tester.tap(addToCartBtn, warnIfMissed: false);
       await tester.pumpAndSettle(const Duration(seconds: 2));
@@ -76,7 +88,7 @@ void main() {
     debugPrint('CAPTURED: 04_bag');
 
     // 5. Checkout Screen
-    final checkoutBtn = find.widgetWithText(FilledButton, 'Checkout');
+    final checkoutBtn = find.widgetWithText(FilledButton, 'Go to checkout');
     if (checkoutBtn.evaluate().isNotEmpty) {
       await tester.tap(checkoutBtn, warnIfMissed: false);
       await tester.pumpAndSettle(const Duration(seconds: 2));

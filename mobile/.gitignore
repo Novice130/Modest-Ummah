@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local visual-review screenshots (integration_test/design_screens.dart)
+/screenshots/

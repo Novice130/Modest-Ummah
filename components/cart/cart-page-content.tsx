@@ -2,215 +2,190 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Minus, Plus, Trash2, ArrowRight, ShoppingBag, ShieldCheck, Truck } from 'lucide-react';
-import { SurfaceCard } from '@/components/ui/surface-card';
+import { Minus, Plus, Trash2, ArrowRight, ShoppingBag, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCartStore } from '@/lib/store';
 import { formatPrice, getValidImageSrc } from '@/lib/utils';
+import { FREE_SHIPPING_THRESHOLD, RETURN_WINDOW_DAYS } from '@/lib/store-policy';
+
+function GoToCheckout({ className }: { className?: string }) {
+  return (
+    <Button asChild size="lg" className={className}>
+      <Link href="/checkout">
+        Go to checkout <ArrowRight aria-hidden />
+      </Link>
+    </Button>
+  );
+}
 
 export default function CartPageContent() {
   const { items, removeItem, updateQuantity, getSubtotal } = useCartStore();
 
   const subtotal = getSubtotal();
-  const freeShippingThreshold = 75;
-  const shipping = subtotal >= freeShippingThreshold ? 0 : 9.99;
-  const progressPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
-  const amountToFree = (freeShippingThreshold - subtotal).toFixed(2);
+  // Display estimate only; the server prices shipping at checkout (lib/pricing.ts).
+  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 9.99;
+  const progressPercent = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+  const amountToFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
+  const total = subtotal + shipping;
 
   if (items.length === 0) {
     return (
-      <SurfaceCard className="text-center py-16 px-4 max-w-md mx-auto bg-card">
-        <div className="w-16 h-16 rounded-full bg-muted/40 mx-auto flex items-center justify-center mb-4 text-muted-foreground">
-          <ShoppingBag className="h-8 w-8" />
+      <div className="text-center py-16 px-4 max-w-md mx-auto">
+        <div className="w-16 h-16 rounded-full bg-secondary mx-auto flex items-center justify-center mb-4 text-primary">
+          <ShoppingBag aria-hidden className="h-7 w-7" />
         </div>
-        <h2 className="font-heading text-xl font-semibold mb-1 text-foreground">Your bag is empty</h2>
-        <p className="text-xs text-muted-foreground mb-6">
-          Explore our pieces and save your favorites to your bag.
-        </p>
-        <Button asChild className="rounded-full px-6 font-semibold bg-foreground text-background hover:bg-foreground/90">
-          <Link href="/shop">Start Shopping</Link>
+        <h2 className="font-heading text-3xl font-semibold mb-2">Your bag is empty</h2>
+        <p className="text-muted-foreground mb-6">Abayas and statement jewellery are waiting.</p>
+        <Button asChild size="lg">
+          <Link href="/shop">Start shopping</Link>
         </Button>
-      </SurfaceCard>
+      </div>
     );
   }
 
   return (
-    <div className="grid lg:grid-cols-3 gap-8 items-start">
-      {/* Cart Items List */}
-      <div className="lg:col-span-2 space-y-4">
-        {/* Free Shipping Progress Strip */}
-        <SurfaceCard className="p-4 bg-card border border-black/[0.08] dark:border-white/[0.12]">
-          <div className="flex items-center gap-2 text-xs font-semibold text-foreground mb-2">
-            <Truck className="w-4 h-4 text-[#2E7D5B] dark:text-[#5FBE92]" />
-            {subtotal >= freeShippingThreshold ? (
-              <span className="text-[#2E7D5B] dark:text-[#5FBE92]">
-                You&apos;ve unlocked free standard shipping!
-              </span>
-            ) : (
-              <span>
-                Add <span className="text-foreground font-bold">${amountToFree}</span> more for free shipping
-              </span>
-            )}
-          </div>
-          <div className="w-full bg-muted/60 h-2 rounded-full overflow-hidden">
+    <>
+      <div className="grid lg:grid-cols-3 gap-6 lg:gap-10 items-start">
+        <div className="lg:col-span-2 space-y-4">
+          <div className="rounded-2xl bg-secondary p-4">
+            <p className="flex items-center gap-2 text-sm font-medium mb-2.5">
+              <Truck aria-hidden className="w-4 h-4 text-primary" />
+              {amountToFree === 0 ? (
+                <span>Free US shipping unlocked</span>
+              ) : (
+                <span>
+                  Add <strong>{formatPrice(amountToFree)}</strong> more for free US shipping
+                </span>
+              )}
+            </p>
             <div
-              className="bg-[#2E7D5B] dark:bg-[#5FBE92] h-full rounded-full transition-all duration-500"
-              style={{ width: `${progressPercent}%` }}
-            />
+              className="w-full bg-background h-2 rounded-full overflow-hidden"
+              role="progressbar"
+              aria-label="Progress to free shipping"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progressPercent}
+            >
+              <div
+                className="bg-highlight h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
           </div>
-        </SurfaceCard>
 
-        {/* Individual Item Panels */}
-        {items.map((item) => (
-          <SurfaceCard
-            key={`${item.productId}-${item.color}-${item.size}`}
-            className="p-4 bg-card border border-black/[0.08] dark:border-white/[0.12]"
-          >
-            <div className="flex gap-4">
-              {/* Product Thumbnail in 4:5 frame */}
-              <div className="relative w-20 sm:w-24 aspect-[4/5] bg-muted/30 rounded-xl overflow-hidden shrink-0 border border-black/[0.06] dark:border-white/[0.08]">
-                {getValidImageSrc(item.image) ? (
-                  <Image
-                    src={getValidImageSrc(item.image)!}
-                    alt={item.name}
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                    <ShoppingBag className="h-6 w-6" />
-                  </div>
-                )}
-              </div>
-
-              {/* Item Details */}
-              <div className="flex-1 min-w-0 flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-start gap-2">
-                    <Link
-                      href={`/product/${item.productId}`}
-                      className="font-medium text-sm sm:text-base text-foreground hover:opacity-80 transition-opacity line-clamp-2"
-                    >
-                      {item.name}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.productId, item.color, item.size)}
-                      className="text-muted-foreground hover:text-red-500 transition-colors p-1"
-                      aria-label="Remove item"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  {(item.color || item.size) && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {item.color && <span>{item.color}</span>}
-                      {item.color && item.size && <span> • </span>}
-                      {item.size && <span>{item.size}</span>}
-                    </p>
+          <ul className="divide-y border-y">
+            {items.map((item) => (
+              <li key={`${item.productId}-${item.variantId ?? ''}-${item.color}-${item.size}`} className="py-4 flex gap-4">
+                <div className="relative w-24 sm:w-28 aspect-[4/5] bg-secondary rounded-xl overflow-hidden shrink-0">
+                  {getValidImageSrc(item.image) ? (
+                    <Image src={getValidImageSrc(item.image)!} alt="" fill sizes="112px" className="object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                      <ShoppingBag aria-hidden className="h-6 w-6" />
+                    </div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between mt-3 pt-2 border-t border-black/[0.04] dark:border-white/[0.06]">
-                  {/* Quantity Stepper Pill */}
-                  <div className="flex items-center border border-black/[0.1] dark:border-white/[0.15] rounded-full bg-card px-1 py-0.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateQuantity(
-                          item.productId,
-                          item.quantity - 1,
-                          item.color,
-                          item.size
-                        )
-                      }
-                      className="p-1 hover:bg-muted rounded-full transition-colors"
-                      aria-label="Decrease quantity"
+                <div className="flex-1 min-w-0 flex flex-col">
+                  <div className="flex justify-between items-start gap-2">
+                    <Link
+                      href={`/product/${item.productId}`}
+                      className="font-heading text-lg font-semibold leading-snug hover:text-primary line-clamp-2"
                     >
-                      <Minus className="h-3 w-3" />
-                    </button>
-                    <span className="w-8 text-center text-xs font-bold">
-                      {item.quantity}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateQuantity(
-                          item.productId,
-                          item.quantity + 1,
-                          item.color,
-                          item.size
-                        )
-                      }
-                      className="p-1 hover:bg-muted rounded-full transition-colors"
-                      aria-label="Increase quantity"
-                    >
-                      <Plus className="h-3 w-3" />
-                    </button>
+                      {item.name}
+                    </Link>
+                    <span className="font-bold shrink-0">{formatPrice(item.price * item.quantity)}</span>
                   </div>
-
-                  {/* Line Total */}
-                  <div className="text-right">
-                    <span className="font-bold text-sm sm:text-base text-foreground">
-                      {formatPrice(item.price * item.quantity)}
-                    </span>
+                  {(item.color || item.size) && (
+                    <p className="text-sm text-muted-foreground mt-0.5">
+                      {[item.color, item.size].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between mt-auto pt-3">
+                    <div className="flex items-center rounded-full border border-input" role="group" aria-label={`Quantity of ${item.name}`}>
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.productId, item.quantity - 1, item.color, item.size)}
+                        className="h-11 w-11 flex items-center justify-center rounded-full hover:bg-secondary"
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <span className="w-6 text-center text-sm font-bold" aria-live="polite">
+                        {item.quantity}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.productId, item.quantity + 1, item.color, item.size)}
+                        className="h-11 w-11 flex items-center justify-center rounded-full hover:bg-secondary"
+                        aria-label="Increase quantity"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.productId, item.color, item.size)}
+                      className="inline-flex items-center gap-1.5 min-h-11 px-2 text-sm text-muted-foreground hover:text-destructive"
+                      aria-label={`Remove ${item.name}`}
+                    >
+                      <Trash2 aria-hidden className="h-4 w-4" />
+                      Remove
+                    </button>
                   </div>
                 </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <aside className="lg:sticky lg:top-28">
+          <div className="rounded-2xl border bg-card p-5 md:p-6 space-y-4">
+            <h2 className="font-heading text-2xl font-semibold">Summary</h2>
+            <dl className="space-y-2.5 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">
+                  Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
+                </dt>
+                <dd className="font-medium">{formatPrice(subtotal)}</dd>
               </div>
-            </div>
-          </SurfaceCard>
-        ))}
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">Shipping (US standard)</dt>
+                <dd className="font-medium">{shipping === 0 ? <span className="text-success">Free</span> : formatPrice(shipping)}</dd>
+              </div>
+              <div className="pt-3 border-t flex justify-between items-baseline">
+                <dt className="font-bold text-base">Estimated total</dt>
+                <dd className="font-bold text-xl">{formatPrice(total)}</dd>
+              </div>
+            </dl>
+            <p className="text-xs text-muted-foreground">Tax is added at checkout.</p>
+            <GoToCheckout className="w-full hidden md:inline-flex" />
+            <ul className="space-y-1.5 text-sm text-muted-foreground">
+              <li className="flex items-center gap-2">
+                <ShieldCheck aria-hidden className="h-4 w-4 text-primary" /> Secure checkout, paid via Stripe
+              </li>
+              <li className="flex items-center gap-2">
+                <RotateCcw aria-hidden className="h-4 w-4 text-primary" /> {RETURN_WINDOW_DAYS}-day returns
+              </li>
+            </ul>
+          </div>
+        </aside>
       </div>
 
-      {/* Order Summary SurfaceCard */}
-      <div className="lg:sticky lg:top-24 h-fit">
-        <SurfaceCard className="p-6 space-y-5 bg-card border border-black/[0.08] dark:border-white/[0.12]">
-          <h2 className="font-heading text-lg font-semibold text-foreground">
-            Order Summary
-          </h2>
-
-          <div className="space-y-3 text-xs sm:text-sm">
-            <div className="flex justify-between text-muted-foreground">
-              <span>Subtotal ({items.reduce((s, i) => s + i.quantity, 0)} items)</span>
-              <span className="font-medium text-foreground">{formatPrice(subtotal)}</span>
-            </div>
-
-            <div className="flex justify-between text-muted-foreground">
-              <span>Shipping</span>
-              <span>
-                {shipping === 0 ? (
-                  <span className="text-[#2E7D5B] dark:text-[#5FBE92] font-semibold">FREE</span>
-                ) : (
-                  formatPrice(shipping)
-                )}
-              </span>
-            </div>
-
-            <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex justify-between items-baseline">
-              <span className="font-bold text-base text-foreground">Estimated Total</span>
-              <span className="font-bold text-xl text-foreground">
-                {formatPrice(subtotal + shipping)}
-              </span>
-            </div>
+      {/* Phones: the primary action stays in reach. */}
+      <div
+        data-sticky-bar
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 backdrop-blur-sm px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+      >
+        <div className="flex items-center gap-3">
+          <div className="shrink-0 leading-tight">
+            <p className="text-xs text-muted-foreground">Estimated total</p>
+            <p className="text-lg font-bold">{formatPrice(total)}</p>
           </div>
-
-          <Button
-            asChild
-            size="lg"
-            className="w-full rounded-full h-12 font-semibold bg-foreground text-background hover:bg-foreground/90 shadow-sm"
-          >
-            <Link href="/checkout">
-              Proceed to Checkout <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-
-          <div className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground pt-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#2E7D5B] dark:text-[#5FBE92]" />
-            <span>Secure checkout encrypted with 256-bit SSL</span>
-          </div>
-        </SurfaceCard>
+          <GoToCheckout className="flex-1" />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

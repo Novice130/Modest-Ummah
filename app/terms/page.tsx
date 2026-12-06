@@ -39,7 +39,7 @@ export default function TermsPage() {
           <p className="text-muted-foreground">
             Estimated delivery times are provided at checkout and are not guaranteed.
             International customers are responsible for any customs duties or import taxes.
-            See our <Link href="/shipping" className="text-sage-600 hover:underline">shipping page</Link>{' '}
+            See our <Link href="/shipping" className="text-primary hover:underline">shipping page</Link>{' '}
             for details.
           </p>
         </section>
@@ -49,7 +49,7 @@ export default function TermsPage() {
           <p className="text-muted-foreground">
             Unworn items in their original condition may be returned within 30 days of
             delivery. See our{' '}
-            <Link href="/returns" className="text-sage-600 hover:underline">returns page</Link> for
+            <Link href="/returns" className="text-primary hover:underline">returns page</Link> for
             the full policy and process.
           </p>
         </section>
@@ -76,7 +76,7 @@ export default function TermsPage() {
           <h2 className="font-heading text-xl mb-3">Contact</h2>
           <p className="text-muted-foreground">
             Questions about these terms? Email{' '}
-            <a href="mailto:support@modestummah.com" className="text-sage-600 hover:underline">
+            <a href="mailto:support@modestummah.com" className="text-primary hover:underline">
               support@modestummah.com
             </a>
             .

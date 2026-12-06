@@ -1,7 +1,7 @@
 name: modest_ummah
 description: Modest Ummah — modest fashion and fine cubic-zirconia jewellery.
 publish_to: 'none'
-version: 1.0.0+3
+version: 1.0.1+8
 
 environment:
   sdk: ^3.12.0
@@ -32,6 +32,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   google_sign_in: ^6.2.2
   sign_in_with_apple: ^6.1.4
+  url_launcher: ^6.3.1
+  # Stay on 9.x: 10.0.0 removed CocoaPods support and ios/ builds with CocoaPods.
+  sentry_flutter: ^9.30.1
 
 dev_dependencies:
   flutter_test:
@@ -48,9 +51,9 @@ flutter:
   fonts:
     # Variable fonts — one file per family covers every weight the app uses,
     # which is smaller than shipping four static cuts each.
-    - family: PlayfairDisplay
+    - family: CormorantGaramond
       fonts:
-        - asset: assets/fonts/PlayfairDisplay-Variable.ttf
-    - family: Inter
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+    - family: DMSans
       fonts:
-        - asset: assets/fonts/Inter-Variable.ttf
+        - asset: assets/fonts/DMSans-Variable.ttf

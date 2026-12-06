@@ -18,9 +18,9 @@ export default async function ProductRecommendations({ product }: ProductRecomme
   if (relatedProducts.length === 0) return null;
 
   return (
-    <section className="py-16 border-t mt-16">
-      <h2 className="font-heading text-2xl md:text-3xl mb-8">You May Also Like</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+    <section className="py-12 md:py-16 border-t mt-12 md:mt-16">
+      <h2 className="font-heading text-3xl md:text-4xl mb-6 md:mb-8">You may also like</h2>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-10">
         {relatedProducts.map((product, index) => (
           <ProductCard key={product.id} product={product} index={index} />
         ))}

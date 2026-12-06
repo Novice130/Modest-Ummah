@@ -3,83 +3,86 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Search,
-  ShoppingBag,
-  Heart,
-  User,
-  Menu,
-  X,
-  Sun,
-  Moon,
-  ChevronDown,
-} from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Search, ShoppingBag, Heart, User, Menu, Sun, Moon, ChevronDown } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { BrandLogo } from '@/components/layout/brand-logo';
 import { useCartStore, useUIStore, useAuthStore, useWishlistStore } from '@/lib/store';
+import { buildNavigation, type NavItem } from '@/lib/navigation';
+import { SHIPPING_PROMISE } from '@/lib/store-policy';
 import { cn } from '@/lib/utils';
 import type { CategoryNode } from '@/types';
 
-interface NavItem {
-  name: string;
-  href: string;
-  submenu?: Array<{ name: string; href: string }>;
+function isActive(pathname: string, href: string) {
+  const path = href.split('?')[0];
+  return path !== '/shop' && (pathname === path || pathname.startsWith(path + '/'));
 }
 
-/**
- * Builds the nav from the editable category tree. Top-level categories become
- * nav items and their children become the submenu, so adding a category in
- * the admin puts it in the header without a deploy.
- */
-function buildNavigation(categories: CategoryNode[]): NavItem[] {
-  return [
-    { name: 'Home', href: '/' },
-    ...categories.map((parent) => ({
-      name: parent.name,
-      href: `/shop/${parent.slug}`,
-      submenu:
-        parent.children.length > 0
-          ? [
-              { name: `All ${parent.name}`, href: `/shop/${parent.slug}` },
-              ...parent.children.map((child) => ({
-                name: child.name,
-                href: `/shop/${child.slug}`,
-              })),
-            ]
-          : undefined,
-    })),
-  ];
+function CountBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold leading-[18px] text-center">
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
+
+/** Desktop item: the submenu opens on hover and when focus moves inside it. */
+function DesktopNavItem({ item, pathname }: { item: NavItem; pathname: string }) {
+  const active = isActive(pathname, item.href);
+  return (
+    <li className="relative group">
+      <Link
+        href={item.href}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'flex items-center gap-1 px-3 py-3 text-[15px] font-medium transition-colors rounded-full',
+          active ? 'text-primary' : 'text-foreground/80 hover:text-foreground'
+        )}
+      >
+        {item.name}
+        {item.submenu && <ChevronDown aria-hidden className="h-4 w-4 opacity-60" />}
+      </Link>
+      {item.submenu && (
+        <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity duration-150 absolute left-0 top-full pt-1 z-50">
+          <ul className="w-56 rounded-2xl border bg-card p-2 shadow-lg">
+            {item.submenu.map((sub) => (
+              <li key={sub.href}>
+                <Link
+                  href={sub.href}
+                  className="block rounded-xl px-3 py-2.5 text-sm hover:bg-secondary focus-visible:bg-secondary"
+                >
+                  {sub.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </li>
+  );
 }
 
 export default function Header({ categories = [] }: { categories?: CategoryNode[] }) {
   const navigation = useMemo(() => buildNavigation(categories), [categories]);
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '/';
   const { theme, setTheme } = useTheme();
   const { getItemCount, openCart } = useCartStore();
   const wishlistItems = useWishlistStore((state) => state.items);
-  const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu, isSearchOpen, toggleSearch, closeSearch } = useUIStore();
+  const { isMobileMenuOpen, toggleMobileMenu, closeMobileMenu, isSearchOpen, toggleSearch, closeSearch } =
+    useUIStore();
   const { user } = useAuthStore();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
-  // Prevent hydration mismatch by only showing counts after mount
+  // Counts come from persisted client stores: show them only after hydration.
   const itemCount = mounted ? getItemCount() : 0;
   const wishlistCount = mounted ? wishlistItems.length : 0;
 
-  // Set mounted state after hydration
   useEffect(() => {
     setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
@@ -87,223 +90,169 @@ export default function Header({ categories = [] }: { categories?: CategoryNode[
     closeSearch();
   }, [pathname, closeMobileMenu, closeSearch]);
 
+  const accountHref = user ? '/account' : '/auth/login';
+
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-50 w-full transition-all duration-300 border-b border-black/[0.06] dark:border-white/[0.08]',
-        isScrolled
-          ? 'bg-card/95 backdrop-blur-md shadow-xs'
-          : 'bg-card/85 backdrop-blur-xs'
-      )}
-    >
-      {/* Announcement Bar */}
-      <div className="bg-[#141414] dark:bg-[#1A1A1A] text-white text-center py-2 text-[11px] sm:text-xs tracking-wider uppercase font-medium">
-        <p>Free Shipping on Orders Over $75 • 30-Day Returns</p>
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/85">
+      <div className="bg-primary text-primary-foreground text-center py-2 px-4 text-xs sm:text-[13px] font-medium tracking-wide">
+        <p>{SHIPPING_PROMISE}</p>
       </div>
 
       <div className="container-custom">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden p-2 hover:bg-muted rounded-full"
-            onClick={toggleMobileMenu}
-            aria-label="Toggle menu"
-          >
-            {isMobileMenuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
+        <div className="flex items-center justify-between gap-2 h-16 md:h-20">
+          <div className="flex items-center gap-1 min-w-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden -ml-2"
+              onClick={toggleMobileMenu}
+              aria-label="Open menu"
+              aria-expanded={isMobileMenuOpen}
+            >
               <Menu className="h-5 w-5" />
-            )}
-          </button>
+            </Button>
+            <BrandLogo />
+          </div>
 
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2.5 group">
-            <img src="/images/logo.png" alt="Modest Ummah" className="h-8 sm:h-9 md:h-10 w-auto rounded-full shadow-sm transition-transform group-hover:scale-105" />
-            <span className="font-heading font-bold text-sm sm:text-base md:text-lg tracking-wider text-foreground">MODEST UMMAH</span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            {navigation.map((item) => (
-              <div
-                key={item.name}
-                className="relative group"
-                onMouseEnter={() => item.submenu && setActiveSubmenu(item.name)}
-                onMouseLeave={() => setActiveSubmenu(null)}
-              >
-                <Link
-                  href={item.href}
-                  className={cn(
-                    'flex items-center space-x-1 py-2 text-xs uppercase tracking-wider font-semibold transition-colors',
-                    pathname === item.href || pathname.startsWith(item.href + '/')
-                      ? 'text-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  <span>{item.name}</span>
-                  {item.submenu && <ChevronDown className="h-3.5 w-3.5 opacity-60" />}
-                </Link>
-
-                {/* Submenu */}
-                {item.submenu && (
-                  <AnimatePresence>
-                    {activeSubmenu === item.name && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
-                        transition={{ duration: 0.2 }}
-                        className="absolute top-full left-0 w-48 bg-background border rounded-md shadow-lg py-2"
-                      >
-                        {item.submenu.map((subItem) => (
-                          <Link
-                            key={subItem.name}
-                            href={subItem.href}
-                            className="block px-4 py-2 text-sm hover:bg-muted transition-colors"
-                          >
-                            {subItem.name}
-                          </Link>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                )}
-              </div>
-            ))}
+          <nav aria-label="Main" className="hidden md:block">
+            <ul className="flex items-center gap-1 lg:gap-3">
+              {navigation.map((item) => (
+                <DesktopNavItem key={item.href} item={item} pathname={pathname} />
+              ))}
+            </ul>
           </nav>
 
-          {/* Right Actions */}
-          <div className="flex items-center space-x-2 md:space-x-4">
-            {/* Search */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleSearch}
-              aria-label="Search"
-            >
+          <div className="flex items-center gap-0.5 sm:gap-1 -mr-2">
+            <Button variant="ghost" size="icon" onClick={toggleSearch} aria-label="Search" aria-expanded={isSearchOpen}>
               <Search className="h-5 w-5" />
             </Button>
-
-            {/* Theme Toggle */}
             <Button
               variant="ghost"
               size="icon"
+              className="hidden md:inline-flex"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              aria-label="Toggle theme"
+              aria-label="Toggle dark mode"
             >
-              <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              <Sun className="h-5 w-5 dark:hidden" />
+              <Moon className="h-5 w-5 hidden dark:block" />
             </Button>
-
-            {/* Wishlist */}
-            <Link href="/account/wishlist" className="relative">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-9 h-9 rounded-full hover:bg-muted"
-                aria-label="Wishlist"
-              >
-                <Heart className="h-4.5 w-4.5" />
-                {wishlistCount > 0 && (
-                  <span className="absolute 0 top-0.5 right-0.5 bg-[#B3261E] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
-                    {wishlistCount}
-                  </span>
-                )}
-              </Button>
-            </Link>
-
-            {/* User */}
-            <Link href={user ? '/account' : '/auth/login'}>
-              <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full hover:bg-muted" aria-label="Account">
-                <User className="h-4.5 w-4.5" />
-              </Button>
-            </Link>
-
-            {/* Cart */}
+            <Button variant="ghost" size="icon" className="relative hidden md:inline-flex" asChild>
+              <Link href="/account/wishlist" aria-label={`Saved items${wishlistCount ? `, ${wishlistCount}` : ''}`}>
+                <Heart className="h-5 w-5" />
+                <CountBadge count={wishlistCount} />
+              </Link>
+            </Button>
+            <Button variant="ghost" size="icon" className="hidden md:inline-flex" asChild>
+              <Link href={accountHref} aria-label="Account">
+                <User className="h-5 w-5" />
+              </Link>
+            </Button>
             <Button
               variant="ghost"
               size="icon"
-              className="relative w-9 h-9 rounded-full hover:bg-muted"
+              className="relative"
               onClick={openCart}
-              aria-label="Shopping Bag"
+              aria-label={`Bag${itemCount ? `, ${itemCount} item${itemCount === 1 ? '' : 's'}` : ''}`}
             >
-              <ShoppingBag className="h-4.5 w-4.5" />
-              {itemCount > 0 && (
-                <span className="absolute top-0.5 right-0.5 bg-foreground text-background text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
-                  {itemCount}
-                </span>
-              )}
+              <ShoppingBag className="h-5 w-5" />
+              <CountBadge count={itemCount} />
             </Button>
           </div>
         </div>
       </div>
 
-      {/* Search Overlay */}
       <AnimatePresence>
         {isSearchOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="border-t bg-background"
+            transition={{ duration: 0.15 }}
+            className="border-t bg-background overflow-hidden"
           >
             <div className="container-custom py-4">
-              <form action="/shop" method="GET" className="flex gap-2">
+              <form action="/shop" method="GET" role="search" className="flex gap-2">
+                <label htmlFor="site-search" className="sr-only">
+                  Search products
+                </label>
                 <Input
+                  id="site-search"
                   type="search"
                   name="search"
-                  placeholder="Search for products..."
+                  placeholder="Search abayas, necklace sets, bangles…"
                   className="flex-1"
                   autoFocus
                 />
-                <Button type="submit">Search</Button>
+                <Button type="submit" size="lg" className="h-12">
+                  Search
+                </Button>
               </form>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: '-100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '-100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed inset-0 top-[calc(2rem+4rem)] bg-background z-40 md:hidden overflow-y-auto"
-          >
-            <nav className="container-custom py-6 space-y-4">
+      <Sheet open={isMobileMenuOpen} onOpenChange={(open) => (open ? undefined : closeMobileMenu())}>
+        <SheetContent side="left" className="w-[85vw] max-w-sm p-0 flex flex-col">
+          <SheetHeader className="px-5 pt-5 pb-3 border-b text-left">
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <BrandLogo />
+          </SheetHeader>
+          <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-3 py-4">
+            <ul className="space-y-1">
               {navigation.map((item) => (
-                <div key={item.name} className="space-y-2">
+                <li key={item.href}>
                   <Link
                     href={item.href}
+                    onClick={closeMobileMenu}
                     className={cn(
-                      'block text-lg font-medium py-2',
-                      pathname === item.href ? 'text-sage-500' : 'text-foreground'
+                      'flex items-center min-h-12 px-3 rounded-xl font-heading text-xl font-semibold',
+                      isActive(pathname, item.href) ? 'text-primary bg-secondary' : 'text-foreground hover:bg-secondary'
                     )}
                   >
                     {item.name}
                   </Link>
                   {item.submenu && (
-                    <div className="pl-4 space-y-2">
-                      {item.submenu.map((subItem) => (
-                        <Link
-                          key={subItem.name}
-                          href={subItem.href}
-                          className="block text-sm text-muted-foreground hover:text-foreground py-1"
-                        >
-                          {subItem.name}
-                        </Link>
+                    <ul className="ml-3 mb-2 border-l pl-3">
+                      {item.submenu.slice(1).map((sub) => (
+                        <li key={sub.href}>
+                          <Link
+                            href={sub.href}
+                            onClick={closeMobileMenu}
+                            className="flex items-center min-h-11 px-2 rounded-lg text-[15px] text-muted-foreground hover:text-foreground hover:bg-secondary"
+                          >
+                            {sub.name}
+                          </Link>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   )}
-                </div>
+                </li>
               ))}
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </ul>
+          </nav>
+          <div className="border-t px-3 py-3 grid grid-cols-3 gap-1 text-sm">
+            <Link href={accountHref} onClick={closeMobileMenu} className="flex flex-col items-center gap-1 rounded-xl py-2 hover:bg-secondary">
+              <User className="h-5 w-5" />
+              Account
+            </Link>
+            <Link href="/account/wishlist" onClick={closeMobileMenu} className="flex flex-col items-center gap-1 rounded-xl py-2 hover:bg-secondary">
+              <Heart className="h-5 w-5" />
+              Saved{wishlistCount ? ` (${wishlistCount})` : ''}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="flex flex-col items-center gap-1 rounded-xl py-2 hover:bg-secondary"
+            >
+              <Sun className="h-5 w-5 dark:hidden" />
+              <Moon className="h-5 w-5 hidden dark:block" />
+              <span className="dark:hidden">Dark mode</span>
+              <span className="hidden dark:inline">Light mode</span>
+            </button>
+          </div>
+        </SheetContent>
+      </Sheet>
     </header>
   );
 }

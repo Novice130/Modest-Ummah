@@ -41,14 +41,20 @@ export default function AppShell({
   useUnregisterStaleServiceWorker();
 
   if (isAdmin) {
-    return <>{children}</>;
+    // Marks admin routes so globals.css restores the admin's own tokens and
+    // fonts (html:has([data-admin-theme])). display:contents adds no box.
+    return (
+      <div data-admin-theme className="contents">
+        {children}
+      </div>
+    );
   }
 
   return (
     <>
       <Header categories={categories} />
       <main className="flex-1">{children}</main>
-      <Footer />
+      <Footer categories={categories} />
       <CartDrawer />
     </>
   );
