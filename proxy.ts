@@ -68,7 +68,11 @@ export async function proxy(request: NextRequest) {
       return response;
     }
 
-    return NextResponse.next();
+    const response = NextResponse.next();
+    // Prevent browsers or CDNs from caching admin HTML/RSC shells across
+    // deployments, which causes stale Server Action ID mismatches.
+    response.headers.set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+    return response;
   }
 
   // --- Protected user routes ---

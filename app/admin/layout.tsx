@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import AdminNav from '@/components/admin/admin-nav';
@@ -12,6 +12,22 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 
+const STALE_ACTION_RELOAD_KEY = 'mu_admin_stale_action_reload';
+
+function isDeploymentSkewError(err: unknown): boolean {
+  const msg =
+    typeof err === 'string'
+      ? err
+      : err && typeof err === 'object' && 'message' in err
+      ? String((err as { message?: unknown }).message ?? '')
+      : '';
+  return (
+    msg.includes('was not found on the server') ||
+    msg.includes('Failed to find Server Action') ||
+    msg.includes('ChunkLoadError')
+  );
+}
+
 export default function AdminLayout({
   children,
 }: {
@@ -19,6 +35,42 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Recover automatically if an open admin tab hits a stale Server Action ID
+  // or chunk hash after a new deployment. Guarded with a 30s cooldown so it
+  // can never reload in a loop.
+  useEffect(() => {
+    const reloadOnce = () => {
+      try {
+        const last = Number(sessionStorage.getItem(STALE_ACTION_RELOAD_KEY) || 0);
+        if (Date.now() - last < 30_000) return;
+        sessionStorage.setItem(STALE_ACTION_RELOAD_KEY, String(Date.now()));
+      } catch {
+        // sessionStorage unavailable; still allow reload
+      }
+      window.location.reload();
+    };
+
+    const onRejection = (event: PromiseRejectionEvent) => {
+      if (isDeploymentSkewError(event.reason)) {
+        event.preventDefault();
+        reloadOnce();
+      }
+    };
+
+    const onError = (event: ErrorEvent) => {
+      if (isDeploymentSkewError(event.error || event.message)) {
+        reloadOnce();
+      }
+    };
+
+    window.addEventListener('unhandledrejection', onRejection);
+    window.addEventListener('error', onError);
+    return () => {
+      window.removeEventListener('unhandledrejection', onRejection);
+      window.removeEventListener('error', onError);
+    };
+  }, []);
 
   // Login page layout (no sidebar)
   if (pathname === '/admin/login') {

@@ -52,7 +52,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-  fetchAllOrdersAdmin,
   cancelOrderAction,
   type AdminOrder,
 } from '@/lib/actions/order.actions';
@@ -155,12 +154,30 @@ export default function AdminOrdersPage() {
     setLoading(true);
     setLoadError(null);
     try {
-      const result = await fetchAllOrdersAdmin({
-        ...currentFilters(),
-        page,
-        limit: PAGE_SIZE,
+      const filters = currentFilters();
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(PAGE_SIZE),
         sort,
       });
+      if (filters.tab) params.set('tab', filters.tab);
+      if (filters.search) params.set('search', filters.search);
+      if (filters.paymentStatus) params.set('paymentStatus', filters.paymentStatus);
+      if (filters.dateFrom) params.set('dateFrom', filters.dateFrom);
+      if (filters.dateTo) params.set('dateTo', filters.dateTo);
+
+      const res = await fetch(`/api/admin/orders?${params.toString()}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        if (res.status === 401) {
+          window.location.href = `/admin/login?redirect=${encodeURIComponent('/admin/orders')}`;
+          return;
+        }
+        const err = await res.json().catch(() => null);
+        throw new Error(err?.error || 'Failed to load orders.');
+      }
+      const result = await res.json();
       // Ignore responses that arrive after a newer request was sent.
       if (id !== requestId.current) return;
       setOrders(result.items);
