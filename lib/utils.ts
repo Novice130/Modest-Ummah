@@ -1,8 +1,32 @@
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
+const ADMIN = 'admin:';
+
+/** True if `later` (a plain class) sets any property that `adminBase` sets. */
+function overrides(later: string, adminBase: string): boolean {
+  // twMerge keeps the last of two conflicting classes; if the plain class is
+  // dropped when the admin one follows it, they touch the same property.
+  return !twMerge(`${later} ${adminBase}`).split(' ').includes(later);
+}
+
+/**
+ * Class merge. `admin:` classes (components/ui keeps the admin's old look with
+ * them) are emitted after every plain utility, so they would beat a plain class
+ * an admin page passes in. Drop an `admin:` class when a plain class after it
+ * sets the same property, as tailwind-merge does for plain classes.
+ */
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  const merged = twMerge(clsx(inputs));
+  if (!merged.includes(ADMIN)) return merged;
+  const tokens = merged.split(' ');
+  return tokens
+    .filter((token, i) => {
+      if (!token.startsWith(ADMIN)) return true;
+      const base = token.slice(ADMIN.length);
+      return !tokens.slice(i + 1).some((later) => !later.includes(ADMIN) && overrides(later, base));
+    })
+    .join(' ');
 }
 
 export function formatPrice(price: number, currency: string = 'USD'): string {
@@ -89,7 +113,9 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
 
 export function generateOrderId(): string {
   const timestamp = Date.now().toString(36);
-  const random = Math.random().toString(36).substring(2, 8);
+  // Web Crypto, not Math.random: this runs on the server and in the browser.
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(6));
+  const random = Array.from(bytes, (b) => (b % 36).toString(36)).join('');
   return `ORD-${timestamp}-${random}`.toUpperCase();
 }
 

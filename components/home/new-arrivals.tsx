@@ -1,6 +1,4 @@
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { SectionHeading } from '@/components/home/section-heading';
 import ProductCard from '@/components/product/product-card';
 import { fetchNewArrivals } from '@/lib/actions/product.actions';
 import type { Product } from '@/types';
@@ -25,9 +23,9 @@ export default async function NewArrivals() {
 
   if (products.length === 0) {
     return (
-      <section className="py-16 md:py-24">
+      <section className="py-12 md:py-20">
         <div className="container-custom">
-          <h2 className="font-heading text-3xl md:text-4xl mb-2">New Arrivals</h2>
+          <h2 className="font-heading text-3xl md:text-4xl mb-2">New arrivals</h2>
           <p className="text-muted-foreground">
             {failed
               ? 'We could not load new arrivals just now. Please try again shortly.'
@@ -39,23 +37,11 @@ export default async function NewArrivals() {
   }
 
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-12 md:py-20">
       <div className="container-custom">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-4">
-          <div>
-            <h2 className="font-heading text-3xl md:text-4xl mb-2">New Arrivals</h2>
-            <p className="text-muted-foreground">
-              The latest additions to the collection
-            </p>
-          </div>
-          <Button variant="outline" asChild>
-            <Link href="/shop?sort=newest">
-              Shop New Arrivals <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
+        <SectionHeading title="New arrivals" href="/shop?sort=newest" />
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-10">
           {products.map((product, index) => (
             <ProductCard key={product.id} product={product} index={index} />
           ))}

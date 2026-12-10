@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../checkout/checkout_gate.dart';
 import '../../core/providers/providers.dart';
+import '../../core/store_policy.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/palette.dart';
 import '../../data/models/models.dart';
@@ -92,7 +94,7 @@ class _ProductBodyState extends ConsumerState<_ProductBody> {
     ref.read(cartProvider.notifier).add(p);
 
     if (checkout) {
-      context.push('/checkout');
+      openCheckout(context, ref);
       return;
     }
 
@@ -101,11 +103,15 @@ class _ProductBodyState extends ConsumerState<_ProductBody> {
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text('Added to cart', style: theme.textTheme.bodySmall),
+          content: Text('Added to bag', style: theme.snackBarTheme.contentTextStyle),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
+          // Flutter keeps a SnackBar with an action on screen until it is
+          // dismissed (persist defaults to true when action is set). This one
+          // then followed the customer to the bag and covered Checkout.
+          persist: false,
           action: SnackBarAction(
-            label: 'VIEW',
+            label: 'View bag',
             onPressed: () => context.go('/bag'),
           ),
         ),
@@ -304,14 +310,8 @@ class _Gallery extends StatelessWidget {
                   ),
                   const Spacer(),
                   _GlassButton(
-                    icon: Icons.ios_share,
-                    tooltip: 'Share',
-                    onTap: () => HapticFeedback.selectionClick(),
-                  ),
-                  const SizedBox(width: 8),
-                  _GlassButton(
                     icon: saved ? Icons.favorite : Icons.favorite_border,
-                    tint: saved ? Brand.sale : null,
+                    tint: saved ? Theme.of(context).colorScheme.primary : null,
                     tooltip: saved ? 'Remove from saved' : 'Save',
                     onTap: onToggleSaved,
                   ),
@@ -492,8 +492,8 @@ class _Summary extends StatelessWidget {
             if (p.onSale)
               _Badge(
                 label: percent == null ? 'Sale' : 'Sale · $percent% off',
-                background: dealTint(context),
-                foreground: dealColor(context),
+                background: saleTint(context),
+                foreground: saleColor(context),
               ),
             if (!p.inStock)
               _Badge(
@@ -511,6 +511,12 @@ class _Summary extends StatelessWidget {
         ),
         const SizedBox(height: 14),
 
+        Text(
+          p.name,
+          style: theme.textTheme.headlineMedium?.copyWith(fontSize: 26, height: 1.15),
+        ),
+        const SizedBox(height: 8),
+
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
@@ -520,7 +526,7 @@ class _Summary extends StatelessWidget {
               style: AppText.price.copyWith(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
-                color: p.onSale ? dealColor(context) : theme.colorScheme.onSurface,
+                color: p.onSale ? saleColor(context) : theme.colorScheme.onSurface,
               ),
             ),
             if (p.onSale && p.displayCompareAt != null) ...[
@@ -539,18 +545,12 @@ class _Summary extends StatelessWidget {
               Text(
                 '($percent% off)',
                 style: AppText.bodySmall.copyWith(
-                  color: dealColor(context),
+                  color: saleColor(context),
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ],
-        ),
-        const SizedBox(height: 10),
-
-        Text(
-          p.name,
-          style: theme.textTheme.titleMedium?.copyWith(fontSize: 17, height: 1.35),
         ),
         const SizedBox(height: 6),
 
@@ -583,7 +583,7 @@ class _Summary extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Secure checkout · Apple Pay and card',
+                'Secure checkout · Payments by Stripe',
                 style: AppText.bodySmall.copyWith(color: muted),
               ),
             ),
@@ -647,8 +647,8 @@ class _MetaStrip extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.color;
 
     final cells = <(String, String)>[
-      ('Shipping', 'Free over \$50'),
-      ('Returns', '30 days'),
+      ('Shipping', kFreeShippingShort),
+      ('Returns', '$kReturnWindowDays days'),
       ('Availability', product.inStock ? 'In stock' : 'Sold out'),
     ];
 
@@ -709,47 +709,27 @@ class _BuyActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final enabled = product.inStock;
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(999));
-
-    if (!enabled) {
-      return SizedBox(
-        height: 50,
+    if (!product.inStock) {
+      return const SizedBox(
         width: double.infinity,
-        child: FilledButton(
-          onPressed: null,
-          style: FilledButton.styleFrom(shape: shape),
-          child: const Text('SOLD OUT'),
-        ),
+        child: FilledButton(onPressed: null, child: Text('Sold out')),
       );
     }
 
-    return Row(
+    // One filled plum pill (the main action), the express path outlined
+    // below it. Shapes and heights come from the theme.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SizedBox(
-            height: 50,
-            child: FilledButton(
-              onPressed: onAdd,
-              style: FilledButton.styleFrom(shape: shape),
-              child: const Text('Add to cart'),
-            ),
-          ),
+        FilledButton.icon(
+          onPressed: onAdd,
+          icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+          label: const Text('Add to bag'),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: SizedBox(
-            height: 50,
-            child: OutlinedButton(
-              onPressed: onBuyNow,
-              style: OutlinedButton.styleFrom(
-                shape: shape,
-                side: BorderSide(color: theme.colorScheme.onSurface),
-              ),
-              child: const Text('Buy it now'),
-            ),
-          ),
+        const SizedBox(height: 10),
+        OutlinedButton(
+          onPressed: onBuyNow,
+          child: const Text('Buy it now'),
         ),
       ],
     );
@@ -782,10 +762,27 @@ class _StickyBuyBar extends StatelessWidget {
       ),
       child: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        child: _BuyActions(
-          product: product,
-          onAdd: onAdd,
-          onBuyNow: onBuyNow,
+        // Price + the one main action. "Buy it now" stays in the page body.
+        child: Row(
+          children: [
+            Text(
+              product.displayPrice,
+              style: AppText.price.copyWith(
+                fontSize: 18,
+                color: product.onSale
+                    ? saleColor(context)
+                    : theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: product.inStock ? onAdd : null,
+                icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+                label: Text(product.inStock ? 'Add to bag' : 'Sold out'),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -836,13 +833,14 @@ class _PolicyCard extends StatelessWidget {
     const rows = <(IconData, String, String)>[
       (
         Icons.local_shipping_outlined,
-        'Dispatch',
-        'Within two business days, tracked.',
+        'Shipping',
+        'US standard, 5–10 business days, tracked. '
+            'Free on orders of \$$kFreeShippingThreshold or more.',
       ),
       (
         Icons.assignment_return_outlined,
         'Returns',
-        'Accepted within 30 days in original condition.',
+        'Accepted within $kReturnWindowDays days in original condition.',
       ),
       (
         Icons.verified_outlined,
@@ -852,6 +850,7 @@ class _PolicyCard extends StatelessWidget {
     ];
 
     return SurfaceCard(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -937,7 +936,7 @@ class _RelatedRow extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         SizedBox(
-          height: ProductGrid.cellHeight(180),
+          height: ProductGrid.cellHeight(180, MediaQuery.textScalerOf(context)),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),

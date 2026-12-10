@@ -69,7 +69,7 @@ export default async function ShopContent({ searchParams }: ShopContentProps) {
 
       {/* Products Grid */}
       {products.length > 0 ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-6 md:gap-x-6 md:gap-y-10">
           {products.map((product: Product, index: number) => (
             <ProductCard key={product.id} product={product} index={index} />
           ))}

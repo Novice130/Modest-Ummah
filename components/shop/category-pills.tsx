@@ -23,11 +23,12 @@ export function CategoryPills({
         {/* 'All' Pill */}
         <Link
           href="/shop"
+          aria-current={isAll ? 'page' : undefined}
           className={cn(
-            'inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 shrink-0',
+            'inline-flex items-center justify-center whitespace-nowrap px-4 h-11 rounded-full text-sm font-medium transition-colors duration-200 shrink-0',
             isAll
-              ? 'bg-foreground text-background shadow-xs'
-              : 'bg-card text-foreground border border-black/[0.08] dark:border-white/[0.12] hover:bg-muted'
+              ? 'bg-primary text-primary-foreground border border-primary'
+              : 'bg-card text-foreground border border-input/50 hover:bg-secondary'
           )}
         >
           All
@@ -41,10 +42,10 @@ export function CategoryPills({
               key={cat.id}
               href={`/shop/${cat.slug}`}
               className={cn(
-                'inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 shrink-0',
+                'inline-flex items-center justify-center whitespace-nowrap px-4 h-11 rounded-full text-sm font-medium transition-colors duration-200 shrink-0',
                 isSelected
-                  ? 'bg-foreground text-background shadow-xs'
-                  : 'bg-card text-foreground border border-black/[0.08] dark:border-white/[0.12] hover:bg-muted'
+                  ? 'bg-primary text-primary-foreground border border-primary'
+                  : 'bg-card text-foreground border border-input/50 hover:bg-secondary'
               )}
             >
               {cat.name}

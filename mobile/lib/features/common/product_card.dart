@@ -19,14 +19,18 @@ abstract final class ProductGrid {
 
   /// Photograph is 4:5; everything under it is type of a known size.
   static const _imageRatio = 5 / 4;
-  static const _captionHeight = 104.0;
+  /// Caption = fixed padding and gaps + type, and the type grows with the
+  /// phone's text size setting (name on 2 lines, price, category).
+  static const _captionChrome = 30.0;
+  static const _captionText = 84.0;
 
   static double cellWidth(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width - outerPadding * 2;
     return (width - gutter * (columns - 1)) / columns;
   }
 
-  static double cellHeight(double width) => width * _imageRatio + _captionHeight;
+  static double cellHeight(double width, [TextScaler scaler = TextScaler.noScaling]) =>
+      width * _imageRatio + _captionChrome + scaler.scale(_captionText);
 
   /// Fixed extent rather than an aspect ratio: the caption is type, so it does
   /// not scale with the cell, and a ratio makes it clip on narrow phones.
@@ -35,7 +39,7 @@ abstract final class ProductGrid {
         crossAxisCount: columns,
         crossAxisSpacing: gutter,
         mainAxisSpacing: gutter,
-        mainAxisExtent: cellHeight(cellWidth(context)),
+        mainAxisExtent: cellHeight(cellWidth(context), MediaQuery.textScalerOf(context)),
       );
 
   static const padding = EdgeInsets.symmetric(horizontal: outerPadding);
@@ -86,17 +90,17 @@ class ProductCard extends ConsumerWidget {
                   top: 8,
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: dealColor(context),
-                      borderRadius: BorderRadius.circular(5),
+                      color: saleColor(context),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       '$percent% off',
-                      style: AppText.bodySmall.copyWith(
+                      style: AppText.overline.copyWith(
                         fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        letterSpacing: 0.4,
+                        color: theme.colorScheme.onPrimary,
                       ),
                     ),
                   ),
@@ -121,7 +125,7 @@ class ProductCard extends ConsumerWidget {
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surface.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       'Sold out',
@@ -141,6 +145,13 @@ class ProductCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  product.name,
+                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 16, height: 1.2),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
@@ -151,10 +162,9 @@ class ProductCard extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.price.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
                           color: product.onSale
-                              ? dealColor(context)
+                              ? saleColor(context)
                               : theme.colorScheme.onSurface,
                         ),
                       ),
@@ -176,13 +186,7 @@ class ProductCard extends ConsumerWidget {
                     ],
                   ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  product.name,
-                  style: theme.textTheme.titleMedium?.copyWith(fontSize: 14, height: 1.3),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                const SizedBox(height: 2),
                 if (product.category != null) ...[
                   const SizedBox(height: 4),
                   Text(
@@ -231,7 +235,7 @@ class _SaveButton extends StatelessWidget {
         child: Icon(
           saved ? Icons.favorite : Icons.favorite_border,
           size: 15,
-          color: saved ? Brand.sale : theme.colorScheme.onSurface,
+          color: saved ? theme.colorScheme.primary : theme.colorScheme.onSurface,
         ),
       ),
     );

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -33,7 +32,6 @@ const registerSchema = z.object({
 type RegisterFormData = z.infer<typeof registerSchema>;
 
 export default function RegisterForm() {
-  const router = useRouter();
   const { toast } = useToast();
   const { setUser } = useAuthStore();
   const [isLoading, setIsLoading] = useState(false);
@@ -75,8 +73,9 @@ export default function RegisterForm() {
         description: 'Welcome to Modest Ummah.',
       });
 
-      router.refresh();
-      router.push('/account');
+      // Full load: the session cookie was just set, and a client push
+      // races the refresh Next runs for it.
+      window.location.assign('/account');
     } catch (error: any) {
       toast({
         title: 'Registration failed',
@@ -92,7 +91,7 @@ export default function RegisterForm() {
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
         <Link href="/" className="inline-block mx-auto mb-2">
-          <img src="/images/logo.png" alt="Modest Ummah" className="w-16 h-16 mx-auto rounded-full shadow-md ring-1 ring-border/50" />
+          <img src="/images/logo-square.png" alt="Modest Ummah" width={64} height={64} className="w-16 h-16 mx-auto rounded-xl ring-1 ring-black/5" />
         </Link>
         <CardTitle className="font-heading text-2xl">Create Account</CardTitle>
         <CardDescription>Join the Modest Ummah family</CardDescription>
@@ -187,11 +186,11 @@ export default function RegisterForm() {
             />
             <Label htmlFor="terms" className="text-sm leading-tight cursor-pointer">
               I agree to the{' '}
-              <Link href="/terms" className="text-sage-600 hover:underline">
+              <Link href="/terms" className="text-primary hover:underline">
                 Terms of Service
               </Link>{' '}
               and{' '}
-              <Link href="/privacy" className="text-sage-600 hover:underline">
+              <Link href="/privacy" className="text-primary hover:underline">
                 Privacy Policy
               </Link>
             </Label>
@@ -216,7 +215,7 @@ export default function RegisterForm() {
       <CardFooter className="justify-center">
         <p className="text-sm text-muted-foreground">
           Already have an account?{' '}
-          <Link href="/auth/login" className="text-sage-600 hover:underline font-medium">
+          <Link href="/auth/login" className="text-primary hover:underline font-medium">
             Sign in
           </Link>
         </p>

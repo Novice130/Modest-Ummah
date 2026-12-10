@@ -12,9 +12,10 @@ class SurfaceCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin = const EdgeInsets.fromLTRB(10, 0, 10, 10),
-    this.radius = 18,
+    this.radius = 16,
     this.clip = false,
     this.onTap,
+    this.color,
   });
 
   final Widget child;
@@ -28,6 +29,9 @@ class SurfaceCard extends StatelessWidget {
 
   final VoidCallback? onTap;
 
+  /// Fill; defaults to the theme surface. Summaries use the blush `raised`.
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -39,7 +43,7 @@ class SurfaceCard extends StatelessWidget {
       padding: padding,
       clipBehavior: clip ? Clip.antiAlias : Clip.none,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: color ?? theme.colorScheme.surface,
         borderRadius: borderRadius,
         border: Border.all(color: isDark ? Brand.hairlineDark : Brand.hairline),
       ),
@@ -56,18 +60,13 @@ class SurfaceCard extends StatelessWidget {
   }
 }
 
-/// The page colour the cards sit on.
+/// The page colour the cards sit on (blush cream / plum-black).
 Color pageBackdrop(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-        ? Brand.backdropDark
-        : Brand.backdrop;
+    Theme.of(context).brightness == Brightness.dark ? Brand.pageDark : Brand.page;
 
-/// The sale green, lifted in dark mode so a discounted price still reads as
-/// a discount rather than as muted text.
-Color dealColor(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? Brand.dealDark : Brand.deal;
+/// Sale price and "% off" text: plum, or light rose gold in dark mode.
+Color saleColor(BuildContext context) => Theme.of(context).colorScheme.primary;
 
-Color dealTint(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-        ? Brand.dealTintDark
-        : Brand.dealTint;
+/// Soft blush behind sale badges and promise strips.
+Color saleTint(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ? Brand.raisedDark : Brand.raised;

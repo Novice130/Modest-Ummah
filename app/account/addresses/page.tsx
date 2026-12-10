@@ -108,6 +108,7 @@ export default function AddressesPage() {
       // Add new
       const newAddress: SavedAddress = {
         ...data,
+        // eslint-disable-next-line react-hooks/purity -- runs in the submit handler, not during render
         id: `addr_${Date.now()}`,
         isDefault: addresses.length === 0 || data.isDefault,
       };
@@ -159,7 +160,7 @@ export default function AddressesPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-muted/30 flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-sage-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -301,12 +302,12 @@ export default function AddressesPage() {
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
             {addresses.map((address) => (
-              <Card key={address.id} className={address.isDefault ? 'border-sage-500' : ''}>
+              <Card key={address.id} className={address.isDefault ? 'border-primary' : ''}>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg flex items-center justify-between">
                     <span>{address.firstName} {address.lastName}</span>
                     {address.isDefault && (
-                      <span className="text-xs bg-sage-100 text-sage-700 px-2 py-1 rounded">
+                      <span className="text-xs bg-secondary text-primary px-2 py-1 rounded">
                         Default
                       </span>
                     )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import AdminNav from '@/components/admin/admin-nav';
@@ -12,6 +12,8 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 
+import { recoverIfStaleServerAction } from '@/lib/stale-action';
+
 export default function AdminLayout({
   children,
 }: {
@@ -19,6 +21,27 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Recover automatically if an open admin tab hits a stale Server Action ID
+  // or chunk hash after a new deployment.
+  useEffect(() => {
+    const onRejection = (event: PromiseRejectionEvent) => {
+      if (recoverIfStaleServerAction(event.reason)) {
+        event.preventDefault();
+      }
+    };
+
+    const onError = (event: ErrorEvent) => {
+      recoverIfStaleServerAction(event.error || event.message);
+    };
+
+    window.addEventListener('unhandledrejection', onRejection);
+    window.addEventListener('error', onError);
+    return () => {
+      window.removeEventListener('unhandledrejection', onRejection);
+      window.removeEventListener('error', onError);
+    };
+  }, []);
 
   // Login page layout (no sidebar)
   if (pathname === '/admin/login') {
