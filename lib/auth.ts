@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
 
@@ -251,5 +252,57 @@ export async function verifyAdminPendingToken(token: string): Promise<string | n
     return payload.type === 'admin_2fa_pending' && payload.sub ? payload.sub : null;
   } catch {
     return null;
+  }
+}
+
+export const ADMIN_EMAIL_OTP_COOKIE = 'admin_2fa_email_challenge';
+export const ADMIN_EMAIL_OTP_MAX_AGE_SECONDS = 600;
+
+function hashAdminEmailOtp(adminId: string, nonce: string, code: string): string {
+  return crypto
+    .createHmac('sha256', getJwtSecret())
+    .update(`admin-email-otp:${adminId}:${nonce}:${code}`)
+    .digest('hex');
+}
+
+/**
+ * Signed HttpOnly challenge storing only an HMAC of the 6-digit email OTP,
+ * bound to the admin ID, a per-code nonce, and a 10-minute expiry.
+ */
+export async function createAdminEmailOtpToken(adminId: string, code: string): Promise<string> {
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const codeHash = hashAdminEmailOtp(adminId, nonce, code);
+  return new SignJWT({ type: 'admin_2fa_email', nonce, codeHash })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(adminId)
+    .setIssuedAt()
+    .setIssuer(JWT_ISSUER)
+    .setExpirationTime(`${ADMIN_EMAIL_OTP_MAX_AGE_SECONDS}s`)
+    .sign(getJwtSecret());
+}
+
+export async function verifyAdminEmailOtpToken(
+  token: string,
+  adminId: string,
+  rawCode: string
+): Promise<boolean> {
+  try {
+    const { payload } = await jwtVerify(token, getJwtSecret(), { issuer: JWT_ISSUER });
+    if (
+      payload.type !== 'admin_2fa_email' ||
+      payload.sub !== adminId ||
+      typeof payload.nonce !== 'string' ||
+      typeof payload.codeHash !== 'string'
+    ) {
+      return false;
+    }
+    const code = String(rawCode).replace(/\s/g, '');
+    if (!/^\d{6}$/.test(code)) return false;
+    const expected = Buffer.from(hashAdminEmailOtp(adminId, payload.nonce, code), 'hex');
+    const actual = Buffer.from(payload.codeHash, 'hex');
+    if (expected.length !== actual.length) return false;
+    return crypto.timingSafeEqual(expected, actual);
+  } catch {
+    return false;
   }
 }

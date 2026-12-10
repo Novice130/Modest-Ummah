@@ -441,3 +441,46 @@ export async function sendPasswordResetEmail(params: {
     htmlContent,
   });
 }
+
+/**
+ * Send a 6-digit admin two-factor verification code via Brevo.
+ */
+export async function sendAdminLoginCodeEmail(params: {
+  email: string;
+  name: string;
+  code: string;
+}): Promise<{ success: boolean; error?: string }> {
+  const htmlContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+      <div style="text-align: center; padding: 20px 0; border-bottom: 2px solid #8B7355;">
+        <h1 style="color: #8B7355; margin: 0; font-size: 28px;">Modest Ummah</h1>
+        <p style="color: #666; margin: 10px 0 0 0;">Admin Sign-In Verification</p>
+      </div>
+
+      <div style="padding: 30px 0;">
+        <p>Assalamu Alaikum ${escapeHtml(params.name)},</p>
+        <p>Use the verification code below to finish signing in to the Modest Ummah admin panel:</p>
+
+        <div style="background: #f8f8f8; border-radius: 8px; padding: 20px; margin: 24px 0; text-align: center;">
+          <p style="margin: 0; font-size: 32px; font-weight: bold; letter-spacing: 6px; color: #333; font-family: monospace;">${escapeHtml(params.code)}</p>
+        </div>
+
+        <p style="color: #666; font-size: 14px;">This code expires in 10 minutes. If you did not try to sign in, change your admin password right away.</p>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: [{ email: params.email, name: params.name }],
+    subject: `${params.code} is your Modest Ummah admin sign-in code`,
+    htmlContent,
+    textContent: `Your Modest Ummah admin sign-in verification code is ${params.code}. It expires in 10 minutes.`,
+  });
+}

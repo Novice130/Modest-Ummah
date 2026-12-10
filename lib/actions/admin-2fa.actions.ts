@@ -1,16 +1,22 @@
 'use server';
 
+import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import QRCode from 'qrcode';
 import { eq } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { admins } from '@/lib/schema';
 import {
+  ADMIN_EMAIL_OTP_COOKIE,
+  ADMIN_EMAIL_OTP_MAX_AGE_SECONDS,
   ADMIN_PENDING_COOKIE,
+  createAdminEmailOtpToken,
   createToken,
   isAdmin2faRequired,
+  verifyAdminEmailOtpToken,
   verifyAdminPendingToken,
 } from '@/lib/auth';
+import { sendAdminLoginCodeEmail } from '@/lib/email';
 import { getSession } from '@/lib/session';
 import { setSessionCookie } from '@/lib/session-cookie';
 import { rateLimitAction } from '@/lib/rate-limit-guards';
@@ -59,7 +65,15 @@ async function completeSignIn(adminId: string): Promise<boolean> {
   await setSessionCookie(token, true);
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_PENDING_COOKIE);
+  cookieStore.delete(ADMIN_EMAIL_OTP_COOKIE);
   return true;
+}
+
+function maskEmail(email: string): string {
+  const [local, domain] = email.split('@');
+  if (!local || !domain) return email;
+  const visible = local.length <= 2 ? local[0] : local.slice(0, 2);
+  return `${visible}***@${domain}`;
 }
 
 /** Second step of sign-in, for an admin who has an authenticator. */
@@ -80,6 +94,83 @@ export async function verifyAdminTwoFactorAction(
   } catch (error) {
     console.error('[admin-2fa] verify failed:', error);
     return { error: UNAVAILABLE };
+  }
+}
+
+/** Alternative second step: email a one-time 6-digit code to the admin's address. */
+export async function sendAdminEmailCodeAction(): Promise<
+  { ok: true; maskedEmail: string } | { error: string }
+> {
+  const adminId = await pendingAdminId();
+  if (!adminId) return { error: EXPIRED };
+
+  const limited = await rateLimitAction('admin2fa', { subject: `${adminId}:email-send` });
+  if (limited) return { error: limited };
+
+  try {
+    const db = getDb();
+    const [admin] = await db
+      .select({ id: admins.id, email: admins.email, name: admins.name })
+      .from(admins)
+      .where(eq(admins.id, adminId))
+      .limit(1);
+    if (!admin) return { error: EXPIRED };
+
+    const code = crypto.randomInt(100000, 1000000).toString();
+    const challengeToken = await createAdminEmailOtpToken(admin.id, code);
+
+    const sent = await sendAdminLoginCodeEmail({
+      email: admin.email,
+      name: admin.name || 'Admin',
+      code,
+    });
+    if (!sent.success) {
+      return { error: 'Could not send the verification email. Please try again or use your authenticator app.' };
+    }
+
+    const cookieStore = await cookies();
+    cookieStore.set(ADMIN_EMAIL_OTP_COOKIE, challengeToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: ADMIN_EMAIL_OTP_MAX_AGE_SECONDS,
+    });
+
+    return { ok: true, maskedEmail: maskEmail(admin.email) };
+  } catch (error) {
+    console.error('[admin-2fa] email send failed:', error);
+    return { error: 'Could not send the verification email. Please try again.' };
+  }
+}
+
+/** Verifies the 6-digit code sent via sendAdminEmailCodeAction and completes sign-in. */
+export async function verifyAdminEmailCodeAction(
+  code: string
+): Promise<{ ok: true } | { error: string }> {
+  const adminId = await pendingAdminId();
+  if (!adminId) return { error: EXPIRED };
+
+  const limited = await rateLimitAction('admin2fa', { subject: adminId });
+  if (limited) return { error: limited };
+
+  try {
+    const cookieStore = await cookies();
+    const challenge = cookieStore.get(ADMIN_EMAIL_OTP_COOKIE)?.value;
+    if (!challenge) {
+      return { error: 'No active email code found. Request a new code and try again.' };
+    }
+
+    const valid = await verifyAdminEmailOtpToken(challenge, adminId, code);
+    if (!valid) {
+      return { error: 'That code is not valid or has expired. Check it and try again.' };
+    }
+
+    if (!(await completeSignIn(adminId))) return { error: EXPIRED };
+    return { ok: true };
+  } catch (error) {
+    console.error('[admin-2fa] email verify failed:', error);
+    return { error: 'Could not verify the email code. Please try again.' };
   }
 }
 
