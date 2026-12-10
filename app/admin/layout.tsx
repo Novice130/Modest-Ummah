@@ -12,21 +12,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 
-const STALE_ACTION_RELOAD_KEY = 'mu_admin_stale_action_reload';
-
-function isDeploymentSkewError(err: unknown): boolean {
-  const msg =
-    typeof err === 'string'
-      ? err
-      : err && typeof err === 'object' && 'message' in err
-      ? String((err as { message?: unknown }).message ?? '')
-      : '';
-  return (
-    msg.includes('was not found on the server') ||
-    msg.includes('Failed to find Server Action') ||
-    msg.includes('ChunkLoadError')
-  );
-}
+import { recoverIfStaleServerAction } from '@/lib/stale-action';
 
 export default function AdminLayout({
   children,
@@ -37,31 +23,16 @@ export default function AdminLayout({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Recover automatically if an open admin tab hits a stale Server Action ID
-  // or chunk hash after a new deployment. Guarded with a 30s cooldown so it
-  // can never reload in a loop.
+  // or chunk hash after a new deployment.
   useEffect(() => {
-    const reloadOnce = () => {
-      try {
-        const last = Number(sessionStorage.getItem(STALE_ACTION_RELOAD_KEY) || 0);
-        if (Date.now() - last < 30_000) return;
-        sessionStorage.setItem(STALE_ACTION_RELOAD_KEY, String(Date.now()));
-      } catch {
-        // sessionStorage unavailable; still allow reload
-      }
-      window.location.reload();
-    };
-
     const onRejection = (event: PromiseRejectionEvent) => {
-      if (isDeploymentSkewError(event.reason)) {
+      if (recoverIfStaleServerAction(event.reason)) {
         event.preventDefault();
-        reloadOnce();
       }
     };
 
     const onError = (event: ErrorEvent) => {
-      if (isDeploymentSkewError(event.error || event.message)) {
-        reloadOnce();
-      }
+      recoverIfStaleServerAction(event.error || event.message);
     };
 
     window.addEventListener('unhandledrejection', onRejection);

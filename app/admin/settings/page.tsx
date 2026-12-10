@@ -14,12 +14,7 @@ import {
 } from '@/components/ui/card';
 import { AlertTriangle, CheckCircle2, Loader2, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import {
-  fetchSettingsAction,
-  saveSettingsAction,
-  fetchStoreConfigAction,
-  type StoreConfigItem,
-} from '@/lib/actions/settings.actions';
+import type { StoreConfigItem } from '@/lib/actions/settings.actions';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,11 +27,23 @@ export default function AdminSettingsPage() {
   const [config, setConfig] = useState<StoreConfigItem[]>([]);
 
   useEffect(() => {
-    Promise.all([fetchSettingsAction(), fetchStoreConfigAction()])
-      .then(([s, c]) => {
-        setContactEmail(s.contactEmail);
-        setSavedContactEmail(s.contactEmail);
-        setConfig(c);
+    fetch('/api/admin/settings', { cache: 'no-store' })
+      .then(async (res) => {
+        if (res.status === 401) {
+          window.location.href = `/admin/login?redirect=${encodeURIComponent('/admin/settings')}`;
+          return null;
+        }
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          throw new Error(data?.error || 'Failed to load settings.');
+        }
+        return data;
+      })
+      .then((data) => {
+        if (!data) return;
+        setContactEmail(data.settings.contactEmail);
+        setSavedContactEmail(data.settings.contactEmail);
+        setConfig(data.config);
       })
       .catch((e) => {
         toast({
@@ -61,9 +68,21 @@ export default function AdminSettingsPage() {
     }
     setSaving(true);
     try {
-      // Only the field this page edits; the action preserves stored values
+      // Only the field this page edits; the server preserves stored values
       // for everything else.
-      const saved = await saveSettingsAction({ contactEmail });
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contactEmail }),
+      });
+      if (res.status === 401) {
+        window.location.href = `/admin/login?redirect=${encodeURIComponent('/admin/settings')}`;
+        return;
+      }
+      const saved = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(saved?.error || 'Failed to save settings.');
+      }
       setContactEmail(saved.contactEmail);
       setSavedContactEmail(saved.contactEmail);
       toast({ title: 'Settings saved' });

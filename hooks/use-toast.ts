@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import type { ToastActionElement, ToastProps } from '@/components/ui/toast';
+import { recoverIfStaleServerAction } from '@/lib/stale-action';
 
 const TOAST_LIMIT = 3;
 const TOAST_REMOVE_DELAY = 5000;
@@ -136,6 +137,16 @@ function dispatch(action: Action) {
 type Toast = Omit<ToasterToast, 'id'>;
 
 function toast({ ...props }: Toast) {
+  // Intercept caught Server Action deployment-skew errors across all pages
+  // before displaying a raw Next.js hash error toast.
+  if (
+    props.variant === 'destructive' &&
+    (recoverIfStaleServerAction(props.description) ||
+      recoverIfStaleServerAction(props.title))
+  ) {
+    return { id: '', dismiss: () => {}, update: () => {} };
+  }
+
   const id = genId();
 
   const update = (props: ToasterToast) =>
